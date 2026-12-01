@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM Peternakan — PT. Adhimix Precast (Divisi Mixfarm)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Konfigurasi URL Apps Script Terpisah -->
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-2: #166534;
+      --primary-soft: #dcfce7;
+      --primary-tint: #f0fdf4;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --sidebar-w: 270px;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w);
+      background: linear-gradient(180deg, #0f3d21 0%, #14532d 55%, #166534 100%);
+      color: #fff;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.14);
+    }
+    .sidebar-brand {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #86efac;
+      margin-bottom: 8px;
+    }
+    .sidebar-brand h1 {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+    }
+    .sidebar-brand p {
+      font-size: 11.5px;
+      color: #bbf7d0;
+      margin-top: 3px;
+    }
+    .nav-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 18px;
+    }
+    .nav-group-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: rgba(187, 247, 208, 0.65);
+      padding: 10px 12px 6px;
+    }
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.86);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+      margin-bottom: 3px;
+      font-family: inherit;
+    }
+    .nav-item i { width: 18px; text-align: center; font-size: 14px; color: #86efac; }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .nav-item.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .nav-item.active i { color: var(--primary); }
+    .nav-pill {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+    .nav-item.active .nav-pill { background: var(--primary-soft); color: var(--primary); }
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: #bbf7d0;
+    }
+    .api-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+    }
+    .status-dot.offline { background: #f87171; box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25); }
+
+    /* Main Content */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .page-title { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .page-sub { font-size: 11.8px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .content-area { padding: 20px 24px 40px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-2); transform: translateY(-1px); }
+    .btn-amber { background: var(--accent); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: #b45309; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-tint); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-info { background: var(--info-soft); color: var(--info); border-color: #bfdbfe; }
+    .btn-info:hover:not(:disabled) { background: var(--info); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 14.5px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .kpi-card.amber { border-top-color: var(--accent); }
+    .kpi-card.blue { border-top-color: var(--info); }
+    .kpi-card.emerald { border-top-color: #16a34a; }
+    .kpi-label { font-size: 11.2px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 21px; font-weight: 800; color: var(--text); margin: 6px 0 4px; letter-spacing: -0.3px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+    .kpi-icon {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .kpi-card.amber .kpi-icon { background: var(--accent-soft); color: var(--accent); }
+    .kpi-card.blue .kpi-icon { background: var(--info-soft); color: var(--info); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .chart-box { position: relative; height: 290px; width: 100%; }
+
+    /* Filters & Inputs */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .input, select.input, textarea.input {
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.8px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.12); }
+    .input-sm { padding: 5px 8px; font-size: 12px; }
+    .input-num { width: 82px; text-align: right; }
+
+    /* Tabs & Segmented Switch */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: #e2e8f0; color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .seg-group {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.3px;
+      min-width: 640px;
+    }
+    thead th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 11px;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    tbody td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: var(--primary-tint); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+    .row-highlight { background: #fefce8 !important; font-weight: 700; }
+    .row-total { background: #dcfce7 !important; font-weight: 800; color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    /* Sections */
+    .section-view { display: none; }
+    .section-view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 760px;
+      max-height: 92vh;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+    .modal-box.wide { max-width: 960px; }
+    .modal-head {
+      background: var(--primary);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 800; }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 11.8px; font-weight: 700; color: #334155; }
+
+    /* Photo Watermark Preview */
+    .photo-preview-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .photo-preview-box canvas {
+      max-width: 100%;
+      max-height: 380px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    }
+    .photo-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .gallery-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .gallery-card img { width: 100%; height: 155px; object-fit: cover; display: block; cursor: pointer; }
+    .gallery-meta { padding: 9px 10px; font-size: 11.2px; }
+
+    /* Alert Banner & Loading & Toast */
+    .config-warning {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(3px);
+      z-index: 3000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid #dcfce7;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 12.6px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 360px;
+    }
+    .toast.success { background: var(--primary); }
+    .toast.error { background: var(--danger); }
+    .toast.warn { background: var(--accent); }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 950;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .topbar { padding: 10px 14px; }
+      .content-area { padding: 14px; }
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Print / Export PDF Styles */
+    @media print {
+      .sidebar, .topbar, .toolbar, .tabs, .btn, .config-warning, .modal-backdrop, .toast-wrap { display: none !important; }
+      .main-wrap { margin-left: 0 !important; }
+      .content-area { padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge"><i class="fa-solid fa-cow"></i> DIVISI MIXFARM</div>
+        <h1>Unit Peternakan<br />PT. Adhimix Precast</h1>
+        <p>Kandang Ciasem • Sistem Manajemen &amp; HPP</p>
+      </div>
+      <nav class="nav-scroll">
+        <div class="nav-group-label">Eksekutif</div>
+        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+          <i class="fa-solid fa-chart-line"></i><span>1. Dashboard Eksekutif</span>
+        </button>
+
+        <div class="nav-group-label">Operasional Kandang</div>
+        <button class="nav-item" data-view="sapi" onclick="switchView('sapi')">
+          <i class="fa-solid fa-tag"></i><span>2. Master Sapi &amp; Foto</span>
+          <span class="nav-pill" id="navCountSapi">0</span>
+        </button>
+        <button class="nav-item" data-view="pakan" onclick="switchView('pakan')">
+          <i class="fa-solid fa-wheat-awn"></i><span>3. Pakan Harian &amp; Nutrisi</span>
+        </button>
+        <button class="nav-item" data-view="timbang" onclick="switchView('timbang')">
+          <i class="fa-solid fa-weight-scale"></i><span>4. Penimbangan &amp; ADG</span>
+        </button>
+        <button class="nav-item" data-view="kesehatan" onclick="switchView('kesehatan')">
+          <i class="fa-solid fa-kit-medical"></i><span>5. Kesehatan &amp; Keswan</span>
+          <span class="nav-pill" id="navCountSakit">0</span>
+        </button>
+
+        <div class="nav-group-label">Keuangan &amp; SOP</div>
+        <button class="nav-item" data-view="hpp" onclick="switchView('hpp')">
+          <i class="fa-solid fa-calculator"></i><span>6. HPP Otomatis &amp; Laba</span>
+        </button>
+        <button class="nav-item" data-view="obat" onclick="switchView('obat')">
+          <i class="fa-solid fa-capsules"></i><span>7. Obat, Jamu &amp; Fixed Cost</span>
+        </button>
+        <button class="nav-item" data-view="jamkerja" onclick="switchView('jamkerja')">
+          <i class="fa-solid fa-clock"></i><span>8. Jam Kerja &amp; Log SOP</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="api-status">
+          <span class="status-dot" id="apiDot"></span>
+          <span id="apiStatusText">Menghubungkan API...</span>
+        </div>
+        <div style="margin-top:4px; opacity:0.8;" id="lastSyncText">Sync: -</div>
+      </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar(true)"><i class="fa-solid fa-bars"></i></button>
+          <div>
+            <div class="page-title" id="topbarTitle">1. Dashboard Eksekutif</div>
+            <div class="page-sub" id="topbarSub">Ringkasan performa penggemukan 71 ekor secara real-time</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-amber btn-sm" onclick="openCameraModal({})">
+            <i class="fa-solid fa-camera"></i> Foto Sapi (GPS Stamp)
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="loadAllData(true)">
+            <i class="fa-solid fa-rotate"></i> Refresh Data
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="window.print()">
+            <i class="fa-solid fa-file-pdf"></i> Cetak / PDF
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div class="config-warning" id="configWarning">
+          <div>
+            <strong><i class="fa-solid fa-triangle-exclamation"></i> URL Apps Script belum dipasang di <code>config.js</code>!</strong>
+            Buka file <code>config.js</code> di GitHub lalu ganti <code>API_URL</code> dengan URL Web App hasil Deploy Google Apps Script kamu.
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="promptTemporaryUrl()">Set URL Sementara</button>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- MENU 1: DASHBOARD EKSEKUTIF -->
+        <!-- ============================================================== -->
+        <section class="section-view active" id="view-dashboard">
+          <div class="kpi-grid" id="dashKpiGrid"></div>
+
+          <div class="card">
+            <div class="toolbar" style="margin-bottom:0;">
+              <div class="filter-group">
+                <strong style="color:var(--primary); font-size:13px;"><i class="fa-solid fa-filter"></i> Filter Periode Grafik:</strong>
+                <div class="seg-group" id="dashPeriodSwitch">
+                  <button class="seg-btn active" onclick="setDashPeriod('daily', this)">Harian</button>
+                  <button class="seg-btn" onclick="setDashPeriod('weekly', this)">Mingguan</button>
+                  <button class="seg-btn" onclick="setDashPeriod('monthly', this)">Bulanan</button>
+                  <button class="seg-btn" onclick="setDashPeriod('yearly', this)">Tahunan</button>
+                </div>
+              </div>
+              <div class="filter-group">
+                <input type="date" class="input input-sm" id="dashStartDate" onchange="renderDashboard()" />
+                <span style="color:var(--muted);">s/d</span>
+                <input type="date" class="input input-sm" id="dashEndDate" onchange="renderDashboard()" />
+                <select class="input input-sm" id="dashFilterStrain" onchange="renderDashboard()">
+                  <option value="">Semua Strain</option>
+                </select>
+                <button class="btn btn-outline btn-sm" onclick="resetDashFilters()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-chart-column"></i> Tren Volume Pakan &amp; Biaya (<span id="lblPeriodTitle">Harian</span>)</div>
+              </div>
+              <div class="chart-box"><canvas id="chartFeedTrend"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-scale-balanced"></i> Rencana vs Realisasi Pakan (Volume kg)</div>
+              </div>
+              <div class="chart-box"><canvas id="chartPlanReal"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Proporsi Konsentrat vs Hijauan &amp; Populasi Strain</div>
+              </div>
+              <div class="chart-box"><canvas id="chartProportion"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-heart-pulse"></i> Palatabilitas (&gt;80%, 70-80%, &lt;70%) &amp; DMI &gt;3%</div>
+              </div>
+              <div class="chart-box"><canvas id="chartPalatabilitas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-bell"></i> Peringatan Manajemen (Sapi Pantauan &amp; ADG Rendah)</div>
+              </div>
+              <div class="table-wrap">
+                <table style="min-width:440px;">
+                  <thead>
+                    <tr>
+                      <th>Ear Tag</th>
+                      <th>Kategori Peringatan</th>
+                      <th>Detail</th>
+                      <th class="center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashAlertBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-images"></i> Galeri Foto Terbaru (Stamp Waktu &amp; GPS)</div>
+                <button class="btn btn-outline btn-xs" onclick="openCameraModal({})"><i class="fa-solid fa-plus"></i> Upload Foto</button>
+              </div>
+              <div class="gallery-grid" id="dashPhotoGallery"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- MENU 2: MASTER DATA SAPI & GALERI FOTO -->
+        <!-- ============================================================== -->
+        <section class="section-view" id="view-sapi">
+          <div class="card">
+            <div class="toolbar">
+              <div class="filter-group">
+                <input type="text" class="input" id="sapiSearch" placeholder="Cari Ear Tag / Strain / Asal..." oninput="renderSapi()" />
+                <select class="input" id="sapiFilterKloter" onchange="renderSapi()"><option value="">Semua Kloter</option></select>
+                <select class="input" id="sapiFilterStrain" onchange="renderSapi()"><option value="">Semua Strain</option></select>
+              </div>
+              <div class="filter-group">
+                <button class="btn btn-primary" onclick="openSapiModal(null)"><i class="fa-solid fa-plus"></i> Tambah Sapi</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="center">No</th>
+                    <th>Foto</th>
+                    <th>Ear Tag</th>
+                    <th>Kloter / Tgl Masuk</th>
+                    <th>Strain &amp; Kategori</th>
+                    <th class="num">Umur</th>
+                    <th class="num">BB Beli (kg)</th>
+                    <th class="num">BB Datang (kg)</th>
+                    <th class="num">Susut (%)</th>
+                    <th class="num">BB Terkini (kg)</th>
+                    <th class="num">Harga Total (Rp)</th>
+                    <th>Fase / Target Panen</th>
+                    <th class="center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="sapiTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- MENU 3: INPUT PAKAN HARIAN & REKAP NUTRISI -->
+        <!-- ============================================================== -->
+        <section class="section-view" id="view-pakan">
+          <div class="card">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchSubTab('pakan', 'input', this)"><i class="fa-solid fa-pen-to-square"></i> Input Harian Massal (71 Ekor)</button>
+              <button class="tab-btn" onclick="switchSubTab('pakan', 'riwayat', this)"><i class="fa-solid fa-table-list"></i> Rekap &amp; Riwayat Pakan</button>
+            </div>
+
+            <!-- Subtab Input Massal -->
+            <div id="pakan-tab-input">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <label style="font-weight:700;">Tanggal:</label>
+                  <input type="date" class="input" id="pakanInputTanggal" onchange="renderPakanBulkGrid()" />
+                  <label style="font-weight:700;">Fase:</label>
+                  <select class="input" id="pakanInputFase" onchange="renderPakanBulkGrid()">
+                    <option value="Adaptasi">Adaptasi</option>
+                    <option value="Growing">Growing</option>
+                    <option value="Fattening">Fattening</option>
+                    <option value="Finisher">Finisher</option>
+                  </select>
+                  <input type="text" class="input input-sm" id="pakanBulkSearch" placeholder="Filter Ear Tag..." oninput="filterBulkPakanRows()" />
+                </div>
+                <div class="filter-group">
+                  <button class="btn btn-outline btn-sm" onclick="copyPreviousDayPakan()"><i class="fa-solid fa-copy"></i> Copy Hari Sebelumnya</button>
+                  <button class="btn btn-info btn-sm" onclick="openFillAllPakanModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Isi Massal</button>
+                  <button class="btn btn-primary" onclick="saveBulkPakan()"><i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pakan</button>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:580px; overflow-y:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ear Tag</th>
+                      <th>Strain / BB</th>
+                      <th class="num">Pellet Pagi (kg)</th>
+                      <th class="num">Pellet Sore (kg)</th>
+                      <th class="num">Sisa Pellet (kg)</th>
+                      <th class="num">Hijauan (kg)</th>
+                      <th>Jenis</th>
+                      <th class="num">Sisa HPT (kg)</th>
+                      <th class="num">Konsumsi BS</th>
+                      <th class="num">DMI (%)</th>
+                      <th class="center">Palatabilitas</th>
+                      <th class="num">Biaya (Rp)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pakanBulkBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Subtab Riwayat Pakan -->
+            <div id="pakan-tab-riwayat" style="display:none;">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <input type="date" class="input input-sm" id="pakanFilterDate" onchange="renderPakanHistory()" />
+                  <input type="text" class="input input-sm" id="pakanFilterTag" placeholder="Cari Ear Tag..." oninput="renderPakanHistory()" />
+                  <select class="input input-sm" id="pakanFilterPal" onchange="renderPakanHistory()">
+                    <option value="">Semua Palatabilitas</option>
+                    <option value="Tinggi (>80%)">Tinggi (&gt;80%)</option>
+                    <option value="Sedang (70-80%)">Sedang (70-80%)</option>
+                    <option value="Rendah (<70%)">Rendah (&lt;70%)</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="openPakanRowModal(null)"><i class="fa-solid fa-plus"></i> Tambah Baris Pakan</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Fase</th>
+                      <th>Ear Tag</th>
+                      <th class="num">Pellet (P/S/Sisa)</th>
+                      <th class="num">Pellet Habis</th>
+                      <th class="num">Hijauan (Beri/Sisa)</th>
+                      <th class="num">HPT Habis</th>
+                      <th class="num">Total BK</th>
+                      <th class="num">DMI %</th>
+                      <th class="center">Palatabilitas</th>
+                      <th class="num">Total Biaya</th>
+                      <th class="center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pakanHistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- MENU 4: PENIMBANGAN & EVALUASI ADG -->
+        <!-- ============================================================== -->
+        <section class="section-view" id="view-timbang">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-chart-area"></i> Perbandingan ADG Aktual vs Target Fase (Top &amp; Bottom Performa)</div>
+            </div>
+            <div class="chart-box" style="height:240px;"><canvas id="chartAdgEval"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <div class="filter-group">
+                <input type="text" class="input" id="timbangSearch" placeholder="Cari Ear Tag / Periode..." oninput="renderTimbang()" />
+                <select class="input" id="timbangFilterStatus" onchange="renderTimbang()">
+                  <option value="">Semua Status ADG</option>
+                  <option value="Di Atas Target">Di Atas Target</option>
+                  <option value="Di Bawah Target">Di Bawah Target</option>
+                  <option value="Bobot Turun">Bobot Turun</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="openTimbangModal(null)"><i class="fa-solid fa-plus"></i> Input Penimbangan Baru</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tgl Timbang</th>
+                    <th>Periode / Fase</th>
+                    <th>Ear Tag</th>
+                    <th class="num">BB Lama (kg)</th>
+                    <th class="num">BB Baru (kg)</th>
+                    <th class="num">Selisih Hari</th>
+                    <th class="num">PBB (kg)</th>
+                    <th class="num">ADG Aktual</th>
+                    <th class="center">Status Target</th>
+                    <th class="num">Eval. Laba (Rp)</th>
+                    <th class="center">Foto</th>
+                    <th class="center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="timbangTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- MENU 5: KESEHATAN TERNAK & JADWAL KESWAN -->
+        <!-- ============================================================== -->
+        <section class="section-view" id="view-kesehatan">
+          <div class="card">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchSubTab('kesehatan', 'record', this)"><i class="fa-solid fa-notes-medical"></i> Tab 1 — Record Kesehatan Harian</button>
+              <button class="tab-btn" onclick="switchSubTab('kesehatan', 'jadwal', this)"><i class="fa-solid fa-calendar-check"></i> Tab 2 — Jadwal Keswan (M1–M4)</button>
+            </div>
+
+            <div id="kesehatan-tab-record">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <input type="text" class="input" id="kesSearch" placeholder="Cari Ear Tag / Gejala / Obat..." oninput="renderKesehatan()" />
+                  <select class="input" id="kesFilterStatus" onchange="renderKesehatan()">
+                    <option value="">Semua Status</option>
+                    <option value="Dalam Pantauan">Dalam Pantauan</option>
+                    <option value="Isolasi">Isolasi</option>
+                    <option value="Sembuh">Sembuh</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary" onclick="openKesehatanModal(null)"><i class="fa-solid fa-plus"></i> Tambah Record Kesehatan</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Ear Tag</th>
+                      <th>Strain / BB</th>
+                      <th class="num">Suhu (°C)</th>
+                      <th>Gejala / Pemeriksaan Fisik</th>
+                      <th>Tindakan &amp; Obat</th>
+                      <th class="center">Status</th>
+                      <th class="center">Foto</th>
+                      <th class="center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="kesehatan-tab-jadwal" style="display:none;">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <select class="input" id="keswanFilterKloter" onchange="renderJadwalKeswan()">
+                    <option value="">Semua Kloter</option>
+                    <option value="Kloter 1">Kloter 1</option>
+                    <option value="Kloter 2">Kloter 2</option>
+                    <option value="Kloter 3">Kloter 3</option>
+                    <option value="Semua Kloter">Semua Kloter</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary" onclick="openKeswanModal(null)"><i class="fa-solid fa-plus"></i> Tambah Jadwal Keswan</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="center">No</th>
+                      <th>Kloter</th>
+                      <th>Uraian</th>
+                      <th>Kegiatan</th>
+                      <th>PIC</th>
+                      <th>Bulan</th>
+                      <th class="center">Minggu (M1-M4)</th>
+                      <th class="center">Status</th>
+                      <th class="center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="keswanTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- MENU 6: HPP OTOMATIS & KONSOLIDASI KEUANGAN -->
+        <!-- ============================================================== -->
+        <section class="section-view" id="view-hpp">
+          <div class="card">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchSubTab('hpp', 'ekor', this)"><i class="fa-solid fa-table"></i> Tab 1 — HPP Otomatis per Ekor (71 Ekor)</button>
+              <button class="tab-btn" onclick="switchSubTab('hpp', 'konsol', this)"><i class="fa-solid fa-file-invoice-dollar"></i> Tab 2 — Laporan Laba Rugi Konsolidasi</button>
+              <button class="tab-btn" onclick="switchSubTab('hpp', 'param', this)"><i class="fa-solid fa-sliders"></i> Tab 3 — Parameter Harga &amp; Asumsi</button>
+            </div>
+
+            <!-- Subtab HPP Per Ekor -->
+            <div id="hpp-tab-ekor">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <strong style="color:var(--primary);">Mode Kalkulasi:</strong>
+                  <div class="seg-group">
+                    <button class="seg-btn active" id="btnHppActual" onclick="setHppMode('actual')">Realisasi Aktual</button>
+                    <button class="seg-btn" id="btnHppProj" onclick="setHppMode('projection')">Proyeksi Panen (BK)</button>
+                  </div>
+                  <input type="text" class="input input-sm" id="hppSearch" placeholder="Cari Ear Tag / Strain..." oninput="renderHpp()" />
+                </div>
+                <div style="font-size:12px; color:var(--muted);" id="hppModeNote">Menghitung dari pakan aktual tercatat + modal bibit + alokasi overhead</div>
+              </div>
+              <div class="kpi-grid" id="hppSummaryCards"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ear Tag</th>
+                      <th>Strain</th>
+                      <th class="num">Bobot Acuan (kg)</th>
+                      <th class="num">Modal Bibit (Rp)</th>
+                      <th class="num">Biaya Pakan (Rp)</th>
+                      <th class="num">Alokasi Overhead (Rp)</th>
+                      <th class="num">HPP / Ekor (Rp)</th>
+                      <th class="num">HPP / Kg (Rp)</th>
+                      <th class="num">Est. Sales (Rp)</th>
+                      <th class="num">Proyeksi Laba / Konmar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppEkorBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Subtab Konsolidasi Laba Rugi -->
+            <div id="hpp-tab-konsol" style="display:none;">
+              <div class="toolbar">
+                <div>
+                  <strong style="color:var(--primary); font-size:14px;">STRUKTUR COST &amp; LABA RUGI KONSOLIDASI UNIT PETERNAKAN</strong>
+                  <div style="font-size:11.8px; color:var(--muted);">Otomatis terhubung dengan Master Sapi, Pakan, Obat/Jamu, dan Fixed Cost</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak Laporan Laba Rugi</button>
+              </div>
+              <div class="table-wrap">
+                <table style="min-width:600px;">
+                  <thead>
+                    <tr>
+                      <th class="center" style="width:60px;">Kode</th>
+                      <th>Uraian Pos Keuangan</th>
+                      <th class="num">Realisasi Berjalan (Rp)</th>
+                      <th class="num">Proyeksi 1 Siklus (Rp)</th>
+                      <th class="num">% thd Sales Proyeksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppKonsolBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Subtab Parameter Harga -->
+            <div id="hpp-tab-param" style="display:none;">
+              <div class="toolbar">
+                <div style="font-size:12.5px; color:var(--muted);">Ubah harga pakan, kadar air, ongkir, harga jual, atau komponen keuangan lalu klik <strong>Simpan Semua Parameter</strong>.</div>
+                <button class="btn btn-primary" onclick="saveAllParameters()"><i class="fa-solid fa-floppy-disk"></i> Simpan Semua Parameter</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kategori</th>
+                      <th>Parameter</th>
+                      <th class="num">Nilai (Editable)</th>
+                      <th>Satuan</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppParamBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- MENU 7: MASTER OBAT, JAMU, PERALATAN & FIXED COST -->
+        <!-- ============================================================== -->
+        <section class="section-view" id="view-obat">
+          <div class="card">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchSubTab('obat', 'Obat & Alkes', this)">Tab 1 — Obat &amp; Alkes</button>
+              <button class="tab-btn" onclick="switchSubTab('obat', 'Jamu Ternak', this)">Tab 2 — Jamu Ternak</button>
+              <button class="tab-btn" onclick="switchSubTab('obat', 'Peralatan & Lainnya', this)">Tab 3 — Peralatan &amp; Lainnya</button>
+              <button class="tab-btn" onclick="switchSubTab('obat', 'Fixed Cost', this)">Tab 4 — Fixed Cost Bulanan</button>
+            </div>
+
+            <div id="obat-tab-items">
+              <div class="toolbar">
+                <div style="font-weight:800; color:var(--primary);" id="obatCategoryTotal">Subtotal Kategori: Rp 0</div>
+                <button class="btn btn-primary" onclick="openObatModal(null)"><i class="fa-solid fa-plus"></i> Tambah Item Biaya</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="center">No</th>
+                      <th>Nama Item</th>
+                      <th class="num">Qty</th>
+                      <th>Satuan</th>
+                      <th class="num">Harga Satuan (Rp)</th>
+                      <th class="num">Subtotal (Rp)</th>
+                      <th>Tanggal Beli</th>
+                      <th>Keterangan</th>
+                      <th class="center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="obatTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="obat-tab-fixed" style="display:none;">
+              <div class="form-grid" style="max-width:760px;">
+                <div class="form-group">
+                  <label>Jumlah ABK Kandang (Orang)</label>
+                  <input type="number" class="input" id="fcJumlahAbk" oninput="previewFixedCost()" />
+                </div>
+                <div class="form-group">
+                  <label>Gaji ABK per Orang per Bulan (Rp)</label>
+                  <input type="number" class="input" id="fcGajiAbk" oninput="previewFixedCost()" />
+                </div>
+                <div class="form-group">
+                  <label>Biaya Listrik Kandang per Bulan (Rp)</label>
+                  <input type="number" class="input" id="fcListrik" oninput="previewFixedCost()" />
+                </div>
+                <div class="form-group">
+                  <label>Biaya Air SIPA per Bulan (Rp)</label>
+                  <input type="number" class="input" id="fcAir" oninput="previewFixedCost()" />
+                </div>
+                <div class="form-group">
+                  <label>Lama Pemeliharaan per Siklus (Bulan)</label>
+                  <input type="number" class="input" id="fcBulan" oninput="previewFixedCost()" />
+                </div>
+                <div class="form-group">
+                  <label>Estimasi Total Fixed Cost 1 Siklus (Otomatis)</label>
+                  <input type="text" class="input" id="fcTotalPreview" readonly style="background:#f0fdf4; font-weight:800; color:var(--primary);" />
+                </div>
+              </div>
+              <div style="margin-top:16px;">
+                <button class="btn btn-primary" onclick="saveFixedCost()"><i class="fa-solid fa-floppy-disk"></i> Simpan Fixed Cost &amp; Update HPP</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- MENU 8: JADWAL JAM KERJA & LOG OPERASIONAL -->
+        <!-- ============================================================== -->
+        <section class="section-view" id="view-jamkerja">
+          <div class="card">
+            <div class="toolbar">
+              <div class="filter-group">
+                <select class="input" id="jkFilterSesi" onchange="renderJamKerja()">
+                  <option value="">Semua Sesi Kerja</option>
+                  <option value="Pagi (05.00 - 10.00)">Pagi (05.00 - 10.00)</option>
+                  <option value="Sore (14.00 - 17.30)">Sore (14.00 - 17.30)</option>
+                  <option value="Khusus / Berkala">Khusus / Berkala</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="openJamKerjaModal(null)"><i class="fa-solid fa-plus"></i> Tambah Jadwal Tugas</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="center">No</th>
+                    <th>Sesi</th>
+                    <th>Waktu Kerja</th>
+                    <th>Uraian Tugas</th>
+                    <th>PIC</th>
+                    <th>Nama Petugas</th>
+                    <th class="center">Status Harian</th>
+                    <th class="center">Bukti Foto</th>
+                    <th class="center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="jamKerjaBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL GENERIK FORM CRUD (SAPI / TIMBANG / KESEHATAN / KESWAN / OBAT / JK / PAKAN) -->
+  <!-- ==================================================================== -->
+  <div class="modal-backdrop" id="crudModal">
+    <div class="modal-box" id="crudModalBox">
+      <div class="modal-head">
+        <h3 id="crudModalTitle">Form Data</h3>
+        <button class="modal-close" onclick="closeModal('crudModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="crudModalBody"></div>
+      <div class="modal-foot" id="crudModalFoot"></div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL KAMERA & WATERMARK OTOMATIS (HARI, TANGGAL, JAM WIB, GPS) -->
+  <!-- ==================================================================== -->
+  <div class="modal-backdrop" id="cameraModal">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h3><i class="fa-solid fa-camera"></i> Upload Foto Sapi — Auto Stamp Tanggal, Hari, Jam WIB &amp; Lokasi GPS</h3>
+        <button class="modal-close" onclick="closeModal('cameraModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label>Pilih Ear Tag Sapi</label>
+            <select class="input" id="camEarTag" onchange="redrawWatermarkPreview()"></select>
+          </div>
+          <div class="form-group">
+            <label>Kategori Foto</label>
+            <select class="input" id="camKategori" onchange="redrawWatermarkPreview()">
+              <option value="Profil Master">Profil Master</option>
+              <option value="Penimbangan Rutin">Penimbangan Rutin</option>
+              <option value="Cek Kesehatan">Cek Kesehatan</option>
+              <option value="Bukti Operasional">Bukti Operasional</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Keterangan Tambahan (Opsional)</label>
+            <input type="text" class="input" id="camKeterangan" placeholder="Mis. Bobot 392 kg / Cek suhu" oninput="redrawWatermarkPreview()" />
+          </div>
+          <div class="form-group">
+            <label>Koordinat GPS (Otomatis)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" class="input" id="camGps" readonly style="flex:1; background:#f8fafc;" value="Mendeteksi GPS..." />
+              <button class="btn btn-outline btn-sm" type="button" onclick="detectGpsLocation()"><i class="fa-solid fa-location-crosshairs"></i></button>
+            </div>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Nama Lokasi / Alamat (Otomatis dari GPS)</label>
+            <input type="text" class="input" id="camAlamat" value="Kandang Mixfarm Ciasem, Subang, Jawa Barat" oninput="redrawWatermarkPreview()" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <label class="btn btn-primary" style="cursor:pointer;">
+            <i class="fa-solid fa-camera"></i> Ambil Foto dari Kamera HP
+            <input type="file" accept="image/*" capture="environment" id="camFileCapture" style="display:none;" onchange="handlePhotoFileSelect(event)" />
+          </label>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            <i class="fa-solid fa-image"></i> Pilih dari Galeri / Komputer
+            <input type="file" accept="image/*" id="camFileGallery" style="display:none;" onchange="handlePhotoFileSelect(event)" />
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="camSetProfile" checked /> Jadikan Foto Profil Utama Sapi
+          </label>
+        </div>
+
+        <div class="photo-preview-box" id="camPreviewBox">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size:32px; color:#94a3b8; margin-bottom:8px;"></i>
+          <div style="color:var(--muted); font-size:12.5px;">Ambil foto atau pilih gambar untuk melihat hasil <strong>watermark permanen</strong> (Hari, Tanggal, Jam WIB &amp; GPS)</div>
+          <canvas id="wmCanvas" style="display:none;"></canvas>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('cameraModal')">Batal</button>
+        <button class="btn btn-primary" id="btnUploadPhoto" onclick="submitWatermarkedPhoto()" disabled>
+          <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Foto ke Google Drive
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX FOTO -->
+  <div class="modal-backdrop" id="lightboxModal" onclick="if(event.target===this) closeModal('lightboxModal')">
+    <div class="modal-box" style="max-width:720px;">
+      <div class="modal-head">
+        <h3 id="lightboxTitle">Pratinjau Foto Sapi</h3>
+        <button class="modal-close" onclick="closeModal('lightboxModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="lightboxImg" src="" alt="Foto Sapi" style="max-width:100%; max-height:68vh; border-radius:10px;" />
+        <div id="lightboxCaption" style="margin-top:10px; font-size:12.5px; color:var(--muted);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING & TOAST -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-weight:700; color:var(--primary);">Menyinkronkan data dengan Google Sheets...</div>
+  </div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    // =========================================================================
+    // STATE GLOBAL & KONFIGURASI API (TERPISAH DI config.js)
+    // =========================================================================
+    const STATE = {
+      apiUrl: (window.APP_CONFIG && window.APP_CONFIG.API_URL) || localStorage.getItem('MIXFARM_API_URL') || '',
+      unitName: (window.APP_CONFIG && window.APP_CONFIG.UNIT_NAME) || 'UNIT PETERNAKAN PT. ADHIMIX PRECAST — DIVISI MIXFARM',
+      defaultLocation: (window.APP_CONFIG && window.APP_CONFIG.LOCATION_DEFAULT) || 'Kandang Mixfarm Ciasem, Subang, Jawa Barat',
+      currentView: 'dashboard',
+      dashPeriod: 'daily',
+      hppMode: 'actual',
+      obatTab: 'Obat & Alkes',
+      data: {
+        DB_SAPI: [],
+        DB_PAKAN_HARIAN: [],
+        DB_PENIMBANGAN: [],
+        DB_KESEHATAN: [],
+        DB_JADWAL_KESWAN: [],
+        DB_BIAYA_OBAT: [],
+        DB_PARAMETER_HPP: [],
+        DB_JAM_KERJA: [],
+        DB_FOTO_SAPI: []
+      },
+      params: {},
+      charts: {},
+      camera: {
+        imgObj: null,
+        callback: null,
+        timestampInfo: null
+      }
+    };
+
+    const VIEW_META = {
+      dashboard: ['1. Dashboard Eksekutif', 'Ringkasan KPI, grafik multi-periode (Harian/Mingguan/Bulanan/Tahunan) & peringatan manajemen'],
+      sapi: ['2. Master Data Sapi & Galeri Foto', 'Data induk 71 ekor sapi penggemukan, identitas, pembelian, fase & galeri foto GPS'],
+      pakan: ['3. Input Pakan Harian & Rekap Nutrisi', 'Pencatatan Pellet Pagi/Sore, Hijauan, Sisa, konversi BK/BS, DMI & Palatabilitas'],
+      timbang: ['4. Penimbangan & Evaluasi ADG', 'Monitoring bobot 2 mingguan (T1–T12), ADG aktual vs target & foto progres fisik'],
+      kesehatan: ['5. Kesehatan Ternak & Jadwal Keswan', 'Log medis harian (suhu, gejala, obat) dan kalender jadwal Keswan M1–M4'],
+      hpp: ['6. HPP Otomatis & Konsolidasi Keuangan', 'Kalkulasi HPP per ekor (Realisasi/Proyeksi), Laba Rugi Konsolidasi & Parameter Harga'],
+      obat: ['7. Master Obat, Jamu, Peralatan & Biaya Tetap', 'Rincian biaya kesehatan, jamu, peralatan dan Fixed Cost yang otomatis menyuplai HPP'],
+      jamkerja: ['8. Jadwal Jam Kerja & Log Operasional', 'SOP harian Sesi Pagi, Sore & Khusus beserta checklist dan bukti foto lapangan']
+    };
+
+    // =========================================================================
+    // INIT & API COMMUNICATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('pakanInputTanggal').value = todayIso();
+      if (!isValidApiUrl(STATE.apiUrl)) {
+        document.getElementById('configWarning').style.display = 'flex';
+        setApiStatus(false, 'API URL belum diatur');
+      } else {
+        loadAllData(false);
+      }
+    });
+
+    function isValidApiUrl(url) {
+      return Boolean(url && url.startsWith('https://script.google.com/macros/s/') && !url.includes('PASTE_DEPLOYMENT_ID'));
+    }
+
+    function promptTemporaryUrl() {
+      const val = prompt('Tempel URL Web App Google Apps Script kamu (berakhiran /exec):', STATE.apiUrl);
+      if (val && val.trim()) {
+        STATE.apiUrl = val.trim();
+        localStorage.setItem('MIXFARM_API_URL', STATE.apiUrl);
+        document.getElementById('configWarning').style.display = 'none';
+        loadAllData(true);
+      }
+    }
+
+    function setApiStatus(online, text) {
+      const dot = document.getElementById('apiDot');
+      dot.className = 'status-dot' + (online ? '' : ' offline');
+      document.getElementById('apiStatusText').textContent = text;
+    }
+
+    function showLoading(show, text = 'Menyinkronkan data...') {
+      const el = document.getElementById('loadingOverlay');
+      document.getElementById('loadingText').textContent = text;
+      el.classList.toggle('show', show);
+    }
+
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toastWrap');
+      const div = document.createElement('div');
+      div.className = 'toast ' + type;
+      const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-xmark' : 'fa-triangle-exclamation');
+      div.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escHtml(msg)}</span>`;
+      wrap.appendChild(div);
+      setTimeout(() => div.remove(), 3800);
+    }
+
+    async function apiGet(action) {
+      const url = `${STATE.apiUrl}?action=${encodeURIComponent(action)}&_t=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      // text/plain mencegah preflight CORS pada Google Apps Script Web App
+      const res = await fetch(STATE.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function loadAllData(showNotify = false) {
+      if (!isValidApiUrl(STATE.apiUrl)) {
+        document.getElementById('configWarning').style.display = 'flex';
+        return;
+      }
+      showLoading(true, 'Mengambil data terbaru dari Google Sheets...');
+      try {
+        const res = await apiGet('getAllData');
+        if (!res.ok) throw new Error(res.error || 'Gagal memuat data');
+        STATE.data = Object.assign(STATE.data, res.data || {});
+        rebuildParamMap();
+        populateGlobalFilters();
+        updateSidebarBadges();
+        renderAllViews();
+        setApiStatus(true, 'Terhubung Cloud Sheets');
+        document.getElementById('lastSyncText').textContent = 'Sync: ' + new Date().toLocaleTimeString('id-ID') + ' WIB';
+        if (showNotify) showToast('Data berhasil disinkronkan!', 'success');
+      } catch (err) {
+        console.error(err);
+        setApiStatus(false, 'Koneksi API gagal');
+        showToast('Gagal memuat data: ' + err.message, 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function rebuildParamMap() {
+      STATE.params = {};
+      (STATE.data.DB_PARAMETER_HPP || []).forEach(p => {
+        STATE.params[p.Key] = num(p.Nilai);
+      });
+    }
+
+    function getParam(key, fallback = 0) {
+      return STATE.params[key] !== undefined ? num(STATE.params[key]) : fallback;
+    }
+
+    function populateGlobalFilters() {
+      const strains = [...new Set(STATE.data.DB_SAPI.map(s => s.Strain).filter(Boolean))].sort();
+      const kloters = [...new Set(STATE.data.DB_SAPI.map(s => s.Kloter).filter(Boolean))].sort();
+      fillSelect('dashFilterStrain', strains, 'Semua Strain');
+      fillSelect('sapiFilterStrain', strains, 'Semua Strain');
+      fillSelect('sapiFilterKloter', kloters, 'Semua Kloter');
+    }
+
+    function fillSelect(id, options, defaultLabel) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const cur = el.value;
+      el.innerHTML = `<option value="">${defaultLabel}</option>` + options.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`).join('');
+      if (options.includes(cur)) el.value = cur;
+    }
+
+    function updateSidebarBadges() {
+      const aktif = STATE.data.DB_SAPI.filter(s => (s.Status || 'Aktif') === 'Aktif').length;
+      const pantauan = STATE.data.DB_KESEHATAN.filter(k => k.Status === 'Dalam Pantauan' || k.Status === 'Isolasi').length;
+      document.getElementById('navCountSapi').textContent = aktif;
+      document.getElementById('navCountSakit').textContent = pantauan;
+    }
+
+    function renderAllViews() {
+      renderDashboard();
+      renderSapi();
+      renderPakanBulkGrid();
+      renderPakanHistory();
+      renderTimbang();
+      renderKesehatan();
+      renderJadwalKeswan();
+      renderHpp();
+      renderObat();
+      renderFixedCostForm();
+      renderJamKerja();
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarOverlay').classList.toggle('show', open);
+    }
+
+    function switchView(viewName) {
+      STATE.currentView = viewName;
+      document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+      document.getElementById('topbarTitle').textContent = VIEW_META[viewName][0];
+      document.getElementById('topbarSub').textContent = VIEW_META[viewName][1];
+      toggleSidebar(false);
+      if (viewName === 'dashboard') renderDashboard();
+      if (viewName === 'timbang') renderTimbang();
+      if (viewName === 'hpp') renderHpp();
+    }
+
+    function switchSubTab(module, tabKey, btn) {
+      const card = btn.closest('.card');
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (module === 'pakan') {
+        document.getElementById('pakan-tab-input').style.display = tabKey === 'input' ? 'block' : 'none';
+        document.getElementById('pakan-tab-riwayat').style.display = tabKey === 'riwayat' ? 'block' : 'none';
+        if (tabKey === 'riwayat') renderPakanHistory();
+      } else if (module === 'kesehatan') {
+        document.getElementById('kesehatan-tab-record').style.display = tabKey === 'record' ? 'block' : 'none';
+        document.getElementById('kesehatan-tab-jadwal').style.display = tabKey === 'jadwal' ? 'block' : 'none';
+      } else if (module === 'hpp') {
+        document.getElementById('hpp-tab-ekor').style.display = tabKey === 'ekor' ? 'block' : 'none';
+        document.getElementById('hpp-tab-konsol').style.display = tabKey === 'konsol' ? 'block' : 'none';
+        document.getElementById('hpp-tab-param').style.display = tabKey === 'param' ? 'block' : 'none';
+      } else if (module === 'obat') {
+        STATE.obatTab = tabKey;
+        const isFixed = tabKey === 'Fixed Cost';
+        document.getElementById('obat-tab-items').style.display = isFixed ? 'none' : 'block';
+        document.getElementById('obat-tab-fixed').style.display = isFixed ? 'block' : 'none';
+        if (!isFixed) renderObat();
+        else renderFixedCostForm();
+      }
+    }
+
+    // =========================================================================
+    // HPP CALCULATION ENGINE (BEBAS ERROR #REF!)
+    // =========================================================================
+    function computeHppEngine() {
+      const sapiList = STATE.data.DB_SAPI || [];
+      const pakanList = STATE.data.DB_PAKAN_HARIAN || [];
+      const obatList = STATE.data.DB_BIAYA_OBAT || [];
+
+      const ongkir = getParam('ongkir_per_ekor', 350000);
+      const kesAwal = getParam('kesehatan_awal_per_ekor', 250000);
+      const hrgJualKg = getParam('harga_jual_per_kg', 70000);
+      const hrgPelAdapt = getParam('harga_pellet_adaptasi', 3273);
+      const hrgPelGrow = getParam('harga_pellet_grower', 3550);
+      const hrgPelFat = getParam('harga_pellet_fattening', 4108);
+      const hrgPelFin = getParam('harga_pellet_finisher', 4248);
+      const hrgHij = getParam('harga_hijauan', 850);
+      const bkKons = Math.max(0.1, 1 - getParam('kadar_air_konsentrat', 20) / 100);
+      const bkHij = Math.max(0.1, 1 - getParam('kadar_air_hijauan', 60) / 100);
+      const dmiRate = getParam('koefisien_dmi', 3) / 100;
+      const pKons = getParam('proporsi_konsentrat', 60) / 100;
+      const pHij = getParam('proporsi_hijauan', 40) / 100;
+
+      const totalObat = obatList.filter(i => i.Kategori !== 'Peralatan & Lainnya').reduce((s, i) => s + num(i.Subtotal), 0);
+      const totalLainnya = obatList.filter(i => i.Kategori === 'Peralatan & Lainnya').reduce((s, i) => s + num(i.Subtotal), 0);
+      const fixedBulanan = (getParam('jumlah_abk', 4) * getParam('gaji_abk_per_orang', 5000000)) + getParam('biaya_listrik_bulanan', 3000000) + getParam('biaya_air_bulanan', 0);
+      const lamaBulan = getParam('lama_pemeliharaan_bulan', 9);
+      const totalFixedSiklus = fixedBulanan * lamaBulan;
+      const pop = Math.max(1, sapiList.length);
+      const overheadPerEkor = (totalObat + totalLainnya + totalFixedSiklus) / pop;
+
+      // Agregasi pakan aktual per Ear_Tag
+      const pakanByTag = {};
+      let totPelletAktualBiaya = 0, totHijauanAktualBiaya = 0;
+      pakanList.forEach(p => {
+        const et = padTag(p.Ear_Tag);
+        if (!pakanByTag[et]) pakanByTag[et] = { biayaPellet: 0, biayaHijauan: 0, totalBiaya: 0 };
+        const bp = num(p.Biaya_Pellet);
+        const bh = num(p.Biaya_Hijauan);
+        pakanByTag[et].biayaPellet += bp;
+        pakanByTag[et].biayaHijauan += bh;
+        pakanByTag[et].totalBiaya += num(p.Total_Biaya_Pakan) || (bp + bh);
+        totPelletAktualBiaya += bp;
+        totHijauanAktualBiaya += bh;
+      });
+
+      const avgPelGemuk = (hrgPelGrow + hrgPelFat + hrgPelFin) / 3;
+      let totBibit = 0, totPelProj = 0, totHijProj = 0, totSalesAkt = 0, totSalesProj = 0;
+
+      const perEkor = sapiList.map(s => {
+        const et = padTag(s.Ear_Tag);
+        const modalBibit = num(s.Harga_Total) + ongkir + kesAwal;
+        totBibit += modalBibit;
+
+        const pAkt = pakanByTag[et] || { biayaPellet: 0, biayaHijauan: 0, totalBiaya: 0 };
+        const bbDatang = num(s.BB_Kedatangan) || num(s.Bobot_Beli);
+        const bbTerkini = num(s.Bobot_Terkini) || bbDatang;
+        const lamaAdapt = num(s.Lama_Adaptasi) || 30;
+        const tgtAdapt = num(s.Target_Bobot_Adaptasi) || (bbDatang + lamaAdapt * 1.5);
+        const masaGemuk = num(s.Masa_Penggemukan) || 197;
+        const tgtAdg = num(s.Target_ADG) || 1.7;
+        const bbPanen = num(s.Bobot_Panen) || (tgtAdapt + masaGemuk * tgtAdg);
+
+        // Rumus Proyeksi Bahan Kering (dari DATA SAPI)
+        const avg1 = (bbDatang + tgtAdapt) / 2;
+        const konsAdapt = (avg1 * dmiRate * pKons * lamaAdapt) / bkKons;
+        const hijAdapt = (avg1 * dmiRate * pHij * lamaAdapt) / bkHij;
+
+        const avg2 = (tgtAdapt + bbPanen) / 2;
+        const konsGemuk = (avg2 * dmiRate * pKons * masaGemuk) / bkKons;
+        const hijGemuk = (avg2 * dmiRate * pHij * masaGemuk) / bkHij;
+
+        const biayaPelProj = (konsAdapt * hrgPelAdapt) + (konsGemuk * avgPelGemuk);
+        const biayaHijProj = (hijAdapt + hijGemuk) * hrgHij;
+        const biayaPakanProj = biayaPelProj + biayaHijProj;
+        totPelProj += biayaPelProj;
+        totHijProj += biayaHijProj;
+
+        const hppEkorAktual = modalBibit + pAkt.totalBiaya + overheadPerEkor;
+        const hppKgAktual = bbTerkini > 0 ? hppEkorAktual / bbTerkini : 0;
+        const salesAktual = bbTerkini * hrgJualKg;
+        const konmarAktual = salesAktual - hppEkorAktual;
+        totSalesAkt += salesAktual;
+
+        const hppEkorProj = modalBibit + biayaPakanProj + overheadPerEkor;
+        const hppKgProj = bbPanen > 0 ? hppEkorProj / bbPanen : 0;
+        const salesProj = bbPanen * hrgJualKg;
+        const konmarProj = salesProj - hppEkorProj;
+        totSalesProj += salesProj;
+
+        return {
+          Ear_Tag: et,
+          Strain: s.Strain,
+          bbTerkini,
+          bbPanen,
+          modalBibit,
+          biayaPakanAktual: pAkt.totalBiaya,
+          biayaPakanProj,
+          overheadPerEkor,
+          hppEkorAktual,
+          hppKgAktual,
+          salesAktual,
+          konmarAktual,
+          hppEkorProj,
+          hppKgProj,
+          salesProj,
+          konmarProj
+        };
+      });
+
+      const salesInternal = getParam('sales_internal', 0);
+      const depr = getParam('depresiasi_amortisasi', 0);
+      const interest = getParam('bunga_bank', 0);
+      const tax = getParam('pajak_tax', 0);
+
+      const vcAktual = totBibit + totPelletAktualBiaya + totHijauanAktualBiaya + totalObat + totalLainnya;
+      const vcProj = totBibit + totPelProj + totHijProj + totalObat + totalLainnya;
+
+      return {
+        perEkor,
+        konsol: {
+          salesEkstAkt: totSalesAkt,
+          salesEkstProj: totSalesProj,
+          salesInternal,
+          totSalesAkt: totSalesAkt + salesInternal,
+          totSalesProj: totSalesProj + salesInternal,
+          totBibit,
+          totPelletAktualBiaya,
+          totPelProj,
+          totHijauanAktualBiaya,
+          totHijProj,
+          totalObat,
+          totalLainnya,
+          vcAktual,
+          vcProj,
+          cmAktual: (totSalesAkt + salesInternal) - vcAktual,
+          cmProj: (totSalesProj + salesInternal) - vcProj,
+          gajiAbkTotal: getParam('jumlah_abk', 4) * getParam('gaji_abk_per_orang', 5000000) * lamaBulan,
+          listrikTotal: getParam('biaya_listrik_bulanan', 3000000) * lamaBulan,
+          airTotal: getParam('biaya_air_bulanan', 0) * lamaBulan,
+          totalFixedSiklus,
+          hppTotalAktual: vcAktual + totalFixedSiklus,
+          hppTotalProj: vcProj + totalFixedSiklus,
+          ebitdaAktual: ((totSalesAkt + salesInternal) - vcAktual) - totalFixedSiklus,
+          ebitdaProj: ((totSalesProj + salesInternal) - vcProj) - totalFixedSiklus,
+          depr, interest, tax
+        }
+      };
+    }
+
+    // =========================================================================
+    // MENU 1: DASHBOARD EKSEKUTIF
+    // =========================================================================
+    function setDashPeriod(period, btn) {
+      STATE.dashPeriod = period;
+      document.querySelectorAll('#dashPeriodSwitch .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const labels = { daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan' };
+      document.getElementById('lblPeriodTitle').textContent = labels[period];
+      renderDashboard();
+    }
+
+    function resetDashFilters() {
+      document.getElementById('dashStartDate').value = '';
+      document.getElementById('dashEndDate').value = '';
+      document.getElementById('dashFilterStrain').value = '';
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const strainF = document.getElementById('dashFilterStrain').value;
+      const startF = document.getElementById('dashStartDate').value;
+      const endF = document.getElementById('dashEndDate').value;
+
+      const sapiFiltered = STATE.data.DB_SAPI.filter(s => !strainF || s.Strain === strainF);
+      const validTags = new Set(sapiFiltered.map(s => padTag(s.Ear_Tag)));
+      const pakanFiltered = STATE.data.DB_PAKAN_HARIAN.filter(p => {
+        if (strainF && !validTags.has(padTag(p.Ear_Tag))) return false;
+        if (startF && p.Tanggal < startF) return false;
+        if (endF && p.Tanggal > endF) return false;
+        return true;
+      });
+      const timbangFiltered = STATE.data.DB_PENIMBANGAN.filter(t => !strainF || validTags.has(padTag(t.Ear_Tag)));
+
+      const pop = sapiFiltered.length;
+      const totBbBeli = sapiFiltered.reduce((a, s) => a + num(s.Bobot_Beli), 0);
+      const totBbTerkini = sapiFiltered.reduce((a, s) => a + (num(s.Bobot_Terkini) || num(s.BB_Kedatangan)), 0);
+      const avgBbTerkini = pop ? totBbTerkini / pop : 0;
+      const avgAdg = timbangFiltered.length ? timbangFiltered.reduce((a, t) => a + num(t.ADG_Aktual), 0) / timbangFiltered.length : 0;
+      const tgtAdg = getParam('target_adg_adaptasi', 1.5);
+      const totPellet = pakanFiltered.reduce((a, p) => a + num(p.Pellet_Dikonsumsi), 0);
+      const totHijauan = pakanFiltered.reduce((a, p) => a + num(p.Hijauan_Dikonsumsi), 0);
+      const totBiayaPakan = pakanFiltered.reduce((a, p) => a + num(p.Total_Biaya_Pakan), 0);
+
+      const hppRes = computeHppEngine();
+      const avgHppKg = hppRes.perEkor.length ? hppRes.perEkor.reduce((a, r) => a + r.hppKgAktual, 0) / hppRes.perEkor.length : 0;
+
+      document.getElementById('dashKpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-icon"><i class="fa-solid fa-cow"></i></div>
+          <div class="kpi-label">Populasi Aktif Sapi</div>
+          <div class="kpi-value">${pop} Ekor</div>
+          <div class="kpi-sub">Total Beli: ${fmtRp(sapiFiltered.reduce((a, s) => a + num(s.Harga_Total), 0))}</div>
+        </div>
+        <div class="kpi-card emerald">
+          <div class="kpi-icon"><i class="fa-solid fa-weight-hanging"></i></div>
+          <div class="kpi-label">Rata-rata Bobot Terkini</div>
+          <div class="kpi-value">${fmtNum(avgBbTerkini, 1)} kg</div>
+          <div class="kpi-sub">Tonase: ${fmtNum(totBbTerkini / 1000, 2)} Ton (Beli: ${fmtNum(totBbBeli / 1000, 2)} Ton)</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+          <div class="kpi-label">Average Daily Gain (ADG)</div>
+          <div class="kpi-value">${fmtNum(avgAdg, 2)} kg/hr</div>
+          <div class="kpi-sub">Target Adaptasi: ${fmtNum(tgtAdg, 2)} kg/hr (${fmtNum((avgAdg / tgtAdg) * 100, 1)}%)</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+          <div class="kpi-label">Total Biaya Pakan &amp; HPP/Kg</div>
+          <div class="kpi-value">${fmtRpShort(totBiayaPakan)}</div>
+          <div class="kpi-sub">Konsumsi: ${fmtNum((totPellet + totHijauan) / 1000, 2)} Ton | Est. HPP: ${fmtRp(avgHppKg)}/kg</div>
+        </div>
+      `;
+
+      // Agregasi Pakan per Periode (Harian/Mingguan/Bulanan/Tahunan)
+      const buckets = {};
+      pakanFiltered.forEach(p => {
+        const key = getPeriodBucket(p.Tanggal, STATE.dashPeriod);
+        if (!buckets[key]) buckets[key] = { pellet: 0, hijauan: 0, biaya: 0, high: 0, med: 0, low: 0, dmi3: 0, count: 0 };
+        buckets[key].pellet += num(p.Pellet_Dikonsumsi);
+        buckets[key].hijauan += num(p.Hijauan_Dikonsumsi);
+        buckets[key].biaya += num(p.Total_Biaya_Pakan);
+        buckets[key].count++;
+        if (num(p.Palatabilitas_Persen) > 80) buckets[key].high++;
+        else if (num(p.Palatabilitas_Persen) >= 70) buckets[key].med++;
+        else buckets[key].low++;
+        if (num(p.DMI_Persen) >= 3) buckets[key].dmi3++;
+      });
+      const labels = Object.keys(buckets).sort();
+
+      // Chart 1: Feed Trend + Cost Line
+      renderChart('chartFeedTrend', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Hijauan (kg)', data: labels.map(k => round2(buckets[k].hijauan)), backgroundColor: '#22c55e', stack: 'feed', yAxisID: 'y' },
+            { label: 'Pellet (kg)', data: labels.map(k => round2(buckets[k].pellet)), backgroundColor: '#14532d', stack: 'feed', yAxisID: 'y' },
+            { label: 'Biaya (Rp Juta)', data: labels.map(k => round2(buckets[k].biaya / 1e6)), type: 'line', borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { stacked: true, title: { display: true, text: 'Volume (kg)' } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Biaya (Rp Juta)' } }
+          }
+        }
+      });
+
+      // Chart 2: Rencana vs Realisasi Volume Pakan
+      const uniqueDays = Math.max(1, new Set(pakanFiltered.map(p => p.Tanggal)).size);
+      const bkKons = 1 - getParam('kadar_air_konsentrat', 20) / 100;
+      const bkHij = 1 - getParam('kadar_air_hijauan', 60) / 100;
+      const dmiR = getParam('koefisien_dmi', 3) / 100;
+      const rencanaPellet = round2((totBbTerkini * dmiR * (getParam('proporsi_konsentrat', 60) / 100) / bkKons) * uniqueDays);
+      const rencanaHijauan = round2((totBbTerkini * dmiR * (getParam('proporsi_hijauan', 40) / 100) / bkHij) * uniqueDays);
+
+      renderChart('chartPlanReal', {
+        type: 'bar',
+        data: {
+          labels: ['Pellet / Konsentrat', 'Hijauan / Pakchong', 'Total Pakan'],
+          datasets: [
+            { label: 'Rencana Standar (kg)', data: [rencanaPellet, rencanaHijauan, round2(rencanaPellet + rencanaHijauan)], backgroundColor: '#94a3b8' },
+            { label: 'Realisasi Aktual (kg)', data: [round2(totPellet), round2(totHijauan), round2(totPellet + totHijauan)], backgroundColor: '#14532d' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // Chart 3: Donut Proporsi Pakan
+      renderChart('chartProportion', {
+        type: 'doughnut',
+        data: {
+          labels: ['Pellet / Konsentrat (kg)', 'Hijauan / Pakchong (kg)'],
+          datasets: [{
+            data: [round2(totPellet), round2(totHijauan)],
+            backgroundColor: ['#14532d', '#22c55e'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // Chart 4: Palatabilitas & DMI > 3%
+      renderChart('chartPalatabilitas', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Tinggi (>80%) %', data: labels.map(k => round2((buckets[k].high / Math.max(1, buckets[k].count)) * 100)), backgroundColor: '#16a34a' },
+            { label: 'Sedang (70-80%) %', data: labels.map(k => round2((buckets[k].med / Math.max(1, buckets[k].count)) * 100)), backgroundColor: '#f59e0b' },
+            { label: 'Rendah (<70%) %', data: labels.map(k => round2((buckets[k].low / Math.max(1, buckets[k].count)) * 100)), backgroundColor: '#dc2626' },
+            { label: 'DMI >= 3% (%)', data: labels.map(k => round2((buckets[k].dmi3 / Math.max(1, buckets[k].count)) * 100)), type: 'line', borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { max: 100, title: { display: true, text: 'Persentase (%)' } } }
+        }
+      });
+
+      // Alert Panel
+      const alerts = [];
+      STATE.data.DB_KESEHATAN.filter(k => k.Status === 'Dalam Pantauan' || k.Status === 'Isolasi').slice(0, 8).forEach(k => {
+        alerts.push({ tag: k.Ear_Tag, kat: 'Kesehatan', detail: `${k.Tanggal}: ${String(k.Gejala_Pemeriksaan || '').slice(0, 65)}`, badge: 'badge-red', status: k.Status });
+      });
+      STATE.data.DB_PENIMBANGAN.filter(t => num(t.ADG_Aktual) < 0.5).slice(0, 8).forEach(t => {
+        alerts.push({ tag: t.Ear_Tag, kat: 'ADG Rendah', detail: `ADG ${fmtNum(t.ADG_Aktual, 2)} kg/hr (PBB ${fmtNum(t.PBB_Kg, 1)} kg)`, badge: num(t.ADG_Aktual) < 0 ? 'badge-red' : 'badge-amber', status: t.Status_ADG });
+      });
+      const alertBody = document.getElementById('dashAlertBody');
+      alertBody.innerHTML = alerts.length
+        ? alerts.map(a => `<tr><td><strong>#${escHtml(a.tag)}</strong></td><td>${a.kat}</td><td>${escHtml(a.detail)}</td><td class="center"><span class="badge ${a.badge}">${escHtml(a.status)}</span></td></tr>`).join('')
+        : `<tr><td colspan="4" class="center" style="color:var(--muted); padding:20px;">Tidak ada peringatan kritis saat ini.</td></tr>`;
+
+      // Recent Photos Gallery
+      const photos = [...STATE.data.DB_FOTO_SAPI].reverse().slice(0, 4);
+      const gal = document.getElementById('dashPhotoGallery');
+      gal.innerHTML = photos.length
+        ? photos.map(f => `
+            <div class="gallery-card">
+              <img src="${escHtml(f.URL_Drive)}" alt="Sapi ${escHtml(f.Ear_Tag)}" onclick="openLightbox('${escHtml(f.URL_Drive)}', 'Sapi #${escHtml(f.Ear_Tag)} — ${escHtml(f.Kategori)}', '${escHtml(f.Hari)}, ${escHtml(f.Tanggal)} ${escHtml(f.Jam_WIB)} WIB | ${escHtml(f.Alamat)}')" />
+              <div class="gallery-meta">
+                <strong>Sapi #${escHtml(f.Ear_Tag)}</strong> • ${escHtml(f.Kategori)}<br />
+                <span style="color:var(--muted);">${escHtml(f.Tanggal)} ${escHtml(f.Jam_WIB)} WIB</span>
+              </div>
+            </div>`).join('')
+        : `<div style="grid-column:1/-1; text-align:center; padding:26px; color:var(--muted); border:1px dashed var(--border); border-radius:10px;">Belum ada foto tersimpan. Klik tombol <strong>Foto Sapi (GPS Stamp)</strong> di kanan atas untuk mulai dokumentasi.</div>`;
+    }
+
+    function getPeriodBucket(dateStr, period) {
+      if (!dateStr) return '-';
+      if (period === 'daily') return dateStr;
+      if (period === 'monthly') return dateStr.slice(0, 7);
+      if (period === 'yearly') return dateStr.slice(0, 4);
+      // weekly ISO-like bucket
+      const d = new Date(dateStr + 'T00:00:00');
+      const oneJan = new Date(d.getFullYear(), 0, 1);
+      const week = Math.ceil((((d - oneJan) / 86400000) + oneJan.getDay() + 1) / 7);
+      return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
+
+    function renderChart(canvasId, config) {
+      if (STATE.charts[canvasId]) STATE.charts[canvasId].destroy();
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      STATE.charts[canvasId] = new Chart(ctx, config);
+    }
+
+    // =========================================================================
+    // MENU 2: MASTER DATA SAPI & GALERI FOTO
+    // =========================================================================
+    function renderSapi() {
+      const q = (document.getElementById('sapiSearch').value || '').toLowerCase();
+      const kf = document.getElementById('sapiFilterKloter').value;
+      const sf = document.getElementById('sapiFilterStrain').value;
+      const list = STATE.data.DB_SAPI.filter(s => {
+        if (kf && s.Kloter !== kf) return false;
+        if (sf && s.Strain !== sf) return false;
+        if (q && !(String(s.Ear_Tag).toLowerCase().includes(q) || String(s.Strain).toLowerCase().includes(q) || String(s.Feedlot_Asal).toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const tbody = document.getElementById('sapiTableBody');
+      tbody.innerHTML = list.length ? list.map(s => `
+        <tr>
+          <td class="center">${escHtml(s.No)}</td>
+          <td>${s.Foto_URL
+            ? `<img src="${escHtml(s.Foto_URL)}" class="photo-thumb" onclick="openLightbox('${escHtml(s.Foto_URL)}', 'Profil Sapi #${escHtml(s.Ear_Tag)}', '${escHtml(s.Strain)} | BB Terkini: ${s.Bobot_Terkini} kg')" />`
+            : `<button class="btn btn-outline btn-xs" onclick="openCameraModal({earTag:'${escHtml(s.Ear_Tag)}', kategori:'Profil Master'})"><i class="fa-solid fa-camera"></i></button>`}
+          </td>
+          <td><button class="btn btn-outline btn-xs" style="font-weight:800;" onclick="openSapiProfile('${escHtml(s.Ear_Tag)}')">#${escHtml(s.Ear_Tag)}</button></td>
+          <td><strong>${escHtml(s.Kloter)}</strong><br /><span style="color:var(--muted); font-size:11px;">${escHtml(s.Tanggal_Masuk)}</span></td>
+          <td><strong>${escHtml(s.Strain)}</strong><br /><span class="badge badge-slate">${escHtml(s.Kategori || 'Sapi Karkas')}</span></td>
+          <td class="num">${escHtml(s.Umur_Bulan)} bln</td>
+          <td class="num">${fmtNum(s.Bobot_Beli, 1)}</td>
+          <td class="num">${fmtNum(s.BB_Kedatangan, 1)}</td>
+          <td class="num"><span class="badge ${num(s.Penyusutan_Persen) > 12 ? 'badge-amber' : 'badge-green'}">${fmtNum(s.Penyusutan_Persen, 1)}%</span></td>
+          <td class="num"><strong>${fmtNum(s.Bobot_Terkini, 1)}</strong></td>
+          <td class="num">${fmtRp(s.Harga_Total)}</td>
+          <td><span class="badge badge-blue">${escHtml(s.Fase_Aktif || 'Adaptasi')}</span><br /><span style="font-size:11px; color:var(--muted);">Panen: ${escHtml(s.Tgl_Panen)}</span></td>
+          <td class="center" style="white-space:nowrap;">
+            <button class="btn btn-info btn-xs" title="Edit" onclick="openSapiModal('${escHtml(s.ID)}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-amber btn-xs" title="Foto GPS" onclick="openCameraModal({earTag:'${escHtml(s.Ear_Tag)}', kategori:'Profil Master'})"><i class="fa-solid fa-camera"></i></button>
+            <button class="btn btn-danger btn-xs" title="Hapus" onclick="confirmDelete('DB_SAPI', '${escHtml(s.ID)}', 'Sapi #${escHtml(s.Ear_Tag)}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="13" class="center" style="padding:24px; color:var(--muted);">Tidak ada data sapi ditemukan.</td></tr>`;
+    }
+
+    function openSapiModal(id) {
+      const rec = id ? STATE.data.DB_SAPI.find(x => x.ID === id) : {};
+      const isEdit = Boolean(id);
+      const nextNo = STATE.data.DB_SAPI.length + 1;
+      document.getElementById('crudModalTitle').textContent = isEdit ? `Edit Data Sapi #${rec.Ear_Tag}` : 'Tambah Data Sapi Baru';
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid-3">
+          <div class="form-group"><label>No</label><input class="input" type="number" id="f_No" value="${escHtml(rec.No || nextNo)}" /></div>
+          <div class="form-group"><label>Tanggal Masuk</label><input class="input" type="date" id="f_Tanggal_Masuk" value="${escHtml(rec.Tanggal_Masuk || todayIso())}" /></div>
+          <div class="form-group"><label>Kloter Kedatangan</label><input class="input" id="f_Kloter" value="${escHtml(rec.Kloter || 'Kloter 1')}" /></div>
+          <div class="form-group"><label>Ear Tag *</label><input class="input" id="f_Ear_Tag" value="${escHtml(rec.Ear_Tag || String(nextNo).padStart(3, '0'))}" /></div>
+          <div class="form-group"><label>Ear Tag Asal</label><input class="input" id="f_Ear_Tag_Asal" value="${escHtml(rec.Ear_Tag_Asal || '')}" /></div>
+          <div class="form-group"><label>Umur (Bulan)</label><input class="input" type="number" id="f_Umur_Bulan" value="${escHtml(rec.Umur_Bulan || 18)}" /></div>
+          <div class="form-group"><label>Feedlot Asal</label><input class="input" id="f_Feedlot_Asal" value="${escHtml(rec.Feedlot_Asal || 'Lamongan')}" /></div>
+          <div class="form-group"><label>Strain / Ras</label><input class="input" id="f_Strain" value="${escHtml(rec.Strain || 'LIMOUSIN')}" /></div>
+          <div class="form-group"><label>Kategori</label>
+            <select class="input" id="f_Kategori">
+              <option ${rec.Kategori === 'Sapi Karkas' ? 'selected' : ''}>Sapi Karkas</option>
+              <option ${rec.Kategori === 'Sapi Marbling' ? 'selected' : ''}>Sapi Marbling</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Bobot Pembelian (kg)</label><input class="input" type="number" step="0.1" id="f_Bobot_Beli" value="${num(rec.Bobot_Beli)}" /></div>
+          <div class="form-group"><label>Harga Total Pembelian (Rp)</label><input class="input" type="number" id="f_Harga_Total" value="${num(rec.Harga_Total)}" /></div>
+          <div class="form-group"><label>BB Kedatangan (kg)</label><input class="input" type="number" step="0.1" id="f_BB_Kedatangan" value="${num(rec.BB_Kedatangan)}" /></div>
+          <div class="form-group"><label>Fase Aktif</label>
+            <select class="input" id="f_Fase_Aktif">
+              ${['Adaptasi', 'Growing', 'Fattening', 'Finisher', 'Panen'].map(f => `<option ${rec.Fase_Aktif === f ? 'selected' : ''}>${f}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Lama Adaptasi (Hari)</label><input class="input" type="number" id="f_Lama_Adaptasi" value="${num(rec.Lama_Adaptasi) || 30}" /></div>
+          <div class="form-group"><label>Masa Penggemukan (Hari)</label><input class="input" type="number" id="f_Masa_Penggemukan" value="${num(rec.Masa_Penggemukan) || 197}" /></div>
+          <div class="form-group"><label>Target ADG (kg/hari)</label><input class="input" type="number" step="0.1" id="f_Target_ADG" value="${num(rec.Target_ADG) || 1.7}" /></div>
+          <div class="form-group"><label>Bobot Terkini (kg)</label><input class="input" type="number" step="0.1" id="f_Bobot_Terkini" value="${num(rec.Bobot_Terkini) || num(rec.BB_Kedatangan)}" /></div>
+          <div class="form-group"><label>Karkas (kg)</label><input class="input" type="number" step="0.1" id="f_Karkas_Kg" value="${num(rec.Karkas_Kg)}" /></div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveSapiForm('${escHtml(rec.ID || '')}', '${escHtml(rec.Foto_URL || '')}')"><i class="fa-solid fa-floppy-disk"></i> Simpan Data Sapi</button>
+      `;
+      openModal('crudModal');
+    }
+
+    async function saveSapiForm(existingId, existingFoto) {
+      const earTag = padTag(val('f_Ear_Tag'));
+      const tglMasuk = val('f_Tanggal_Masuk') || todayIso();
+      const bbBeli = num(val('f_Bobot_Beli'));
+      const hargaTot = num(val('f_Harga_Total'));
+      const bbDatang = num(val('f_BB_Kedatangan'));
+      const lamaAdapt = num(val('f_Lama_Adaptasi')) || 30;
+      const masaGemuk = num(val('f_Masa_Penggemukan')) || 197;
+      const tgtAdg = num(val('f_Target_ADG')) || 1.7;
+      const tgtBobotAdapt = round2(bbDatang + lamaAdapt * getParam('target_adg_adaptasi', 1.5));
+      const bobotPanen = round2(tgtBobotAdapt + masaGemuk * tgtAdg);
+      const karkasKg = num(val('f_Karkas_Kg'));
+
+      const record = {
+        ID: existingId || ('SAPI-' + earTag),
+        No: num(val('f_No')),
+        Tanggal_Masuk: tglMasuk,
+        Kloter: val('f_Kloter'),
+        Ear_Tag: earTag,
+        Ear_Tag_Asal: val('f_Ear_Tag_Asal'),
+        Umur_Bulan: num(val('f_Umur_Bulan')),
+        Feedlot_Asal: val('f_Feedlot_Asal'),
+        Strain: val('f_Strain').toUpperCase(),
+        Kategori: val('f_Kategori'),
+        Bobot_Beli: bbBeli,
+        Harga_Beli_Kg: bbBeli > 0 ? Math.round(hargaTot / bbBeli) : 0,
+        Harga_Total: hargaTot,
+        BB_Kedatangan: bbDatang,
+        Penyusutan_Persen: bbBeli > 0 ? round2(((bbBeli - bbDatang) / bbBeli) * 100) : 0,
+        Fase_Aktif: val('f_Fase_Aktif'),
+        Lama_Adaptasi: lamaAdapt,
+        Tgl_Selesai_Adaptasi: addDaysIso(tglMasuk, lamaAdapt),
+        Target_Bobot_Adaptasi: tgtBobotAdapt,
+        Masa_Penggemukan: masaGemuk,
+        Target_ADG: tgtAdg,
+        Tgl_Panen: addDaysIso(tglMasuk, lamaAdapt + masaGemuk),
+        Bobot_Terkini: num(val('f_Bobot_Terkini')) || bbDatang,
+        Bobot_Panen: bobotPanen,
+        Karkas_Kg: karkasKg,
+        Karkas_Persen: bobotPanen > 0 && karkasKg > 0 ? round2((karkasKg / bobotPanen) * 100) : 0,
+        Status: 'Aktif',
+        Foto_URL: existingFoto || ''
+      };
+      await executeSaveRow('DB_SAPI', record, 'Data sapi berhasil disimpan');
+    }
+
+    function openSapiProfile(earTag) {
+      const et = padTag(earTag);
+      const s = STATE.data.DB_SAPI.find(x => padTag(x.Ear_Tag) === et);
+      if (!s) return;
+      const hpp = computeHppEngine().perEkor.find(x => x.Ear_Tag === et) || {};
+      const timbang = STATE.data.DB_PENIMBANGAN.filter(x => padTag(x.Ear_Tag) === et);
+      const medis = STATE.data.DB_KESEHATAN.filter(x => padTag(x.Ear_Tag) === et);
+      const fotos = STATE.data.DB_FOTO_SAPI.filter(x => padTag(x.Ear_Tag) === et).reverse();
+
+      document.getElementById('crudModalTitle').textContent = `Kartu Profil Sapi #${et} — ${s.Strain}`;
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:14px;">
+          <div class="kpi-card"><div class="kpi-label">BB Beli / Datang</div><div class="kpi-value" style="font-size:16px;">${s.Bobot_Beli} / ${s.BB_Kedatangan} kg</div><div class="kpi-sub">Susut ${s.Penyusutan_Persen}%</div></div>
+          <div class="kpi-card emerald"><div class="kpi-label">BB Terkini</div><div class="kpi-value" style="font-size:16px;">${s.Bobot_Terkini} kg</div><div class="kpi-sub">Target Panen: ${fmtNum(s.Bobot_Panen, 1)} kg</div></div>
+          <div class="kpi-card amber"><div class="kpi-label">HPP Aktual / Kg</div><div class="kpi-value" style="font-size:16px;">${fmtRp(hpp.hppKgAktual)}</div><div class="kpi-sub">Total HPP: ${fmtRpShort(hpp.hppEkorAktual)}</div></div>
+          <div class="kpi-card blue"><div class="kpi-label">Proyeksi Laba Panen</div><div class="kpi-value" style="font-size:16px;">${fmtRpShort(hpp.konmarProj)}</div><div class="kpi-sub">HPP Panen: ${fmtRp(hpp.hppKgProj)}/kg</div></div>
+        </div>
+        <h4 style="color:var(--primary); margin:10px 0 6px;">Riwayat Penimbangan (${timbang.length})</h4>
+        <div class="table-wrap" style="margin-bottom:12px;">
+          <table style="min-width:420px;">
+            <thead><tr><th>Tanggal</th><th>Periode</th><th class="num">BB Lama</th><th class="num">BB Baru</th><th class="num">PBB</th><th class="num">ADG</th></tr></thead>
+            <tbody>${timbang.length ? timbang.map(t => `<tr><td>${t.Tanggal_Timbang}</td><td>${escHtml(t.Periode)}</td><td class="num">${t.Bobot_Sebelumnya}</td><td class="num"><strong>${t.Bobot_Baru}</strong></td><td class="num">${t.PBB_Kg}</td><td class="num">${t.ADG_Aktual}</td></tr>`).join('') : '<tr><td colspan="6" class="center">Belum ada penimbangan</td></tr>'}</tbody>
+          </table>
+        </div>
+        <h4 style="color:var(--primary); margin:10px 0 6px;">Riwayat Kesehatan (${medis.length})</h4>
+        <div class="table-wrap" style="margin-bottom:12px;">
+          <table style="min-width:420px;">
+            <thead><tr><th>Tanggal</th><th class="num">Suhu</th><th>Gejala</th><th>Status</th></tr></thead>
+            <tbody>${medis.length ? medis.map(m => `<tr><td>${m.Tanggal}</td><td class="num">${m.Suhu_Tubuh}°C</td><td>${escHtml(m.Gejala_Pemeriksaan)}</td><td>${escHtml(m.Status)}</td></tr>`).join('') : '<tr><td colspan="4" class="center">Sehat / belum ada catatan medis</td></tr>'}</tbody>
+          </table>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px;">
+          <h4 style="color:var(--primary);">Galeri Foto Sapi #${et} (${fotos.length})</h4>
+          <button class="btn btn-amber btn-xs" onclick="closeModal('crudModal'); openCameraModal({earTag:'${et}', kategori:'Profil Master'})"><i class="fa-solid fa-camera"></i> Tambah Foto</button>
+        </div>
+        <div class="gallery-grid">
+          ${fotos.length ? fotos.map(f => `<div class="gallery-card"><img src="${escHtml(f.URL_Drive)}" onclick="openLightbox('${escHtml(f.URL_Drive)}', 'Sapi #${et}', '${escHtml(f.Hari)}, ${escHtml(f.Tanggal)} ${escHtml(f.Jam_WIB)} WIB | ${escHtml(f.Alamat)}')" /><div class="gallery-meta"><strong>${escHtml(f.Kategori)}</strong><br />${escHtml(f.Tanggal)} ${escHtml(f.Jam_WIB)} WIB</div></div>`).join('') : '<div style="color:var(--muted);">Belum ada foto untuk sapi ini.</div>'}
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `<button class="btn btn-primary" onclick="closeModal('crudModal')">Tutup</button>`;
+      openModal('crudModal', true);
+    }
+
+    // =========================================================================
+    // MENU 3: INPUT PAKAN HARIAN & REKAP NUTRISI
+    // =========================================================================
+    function getPelletPriceByFase(fase) {
+      if (fase === 'Growing') return getParam('harga_pellet_grower', 3550);
+      if (fase === 'Fattening') return getParam('harga_pellet_fattening', 4108);
+      if (fase === 'Finisher') return getParam('harga_pellet_finisher', 4248);
+      return getParam('harga_pellet_adaptasi', 3273);
+    }
+
+    function computePakanMetrics(pPagi, pSore, sPellet, hBeri, sHij, bobot, fase) {
+      const hrgPel = getPelletPriceByFase(fase);
+      const hrgHij = getParam('harga_hijauan', 850);
+      const bkKons = 1 - getParam('kadar_air_konsentrat', 20) / 100;
+      const bkHij = 1 - getParam('kadar_air_hijauan', 60) / 100;
+      const pelDiberi = round2(pPagi + pSore);
+      const pelKonsumsi = round2(Math.max(0, pelDiberi - sPellet));
+      const hijKonsumsi = round2(Math.max(0, hBeri - sHij));
+      const totalBeri = round2(pelDiberi + hBeri);
+      const totalBS = round2(pelKonsumsi + hijKonsumsi);
+      const totalBK = round2((pelKonsumsi * bkKons) + (hijKonsumsi * bkHij));
+      const dmi = bobot > 0 ? round2((totalBK / bobot) * 100) : 0;
+      const pal = totalBeri > 0 ? round2((totalBS / totalBeri) * 100) : 0;
+      const statusPal = pal > 80 ? 'Tinggi (>80%)' : (pal >= 70 ? 'Sedang (70-80%)' : 'Rendah (<70%)');
+      const biayaPellet = Math.round(pelDiberi * hrgPel);
+      const biayaHijauan = Math.round(hBeri * hrgHij);
+      return { pelKonsumsi, hijKonsumsi, totalBS, totalBK, dmi, pal, statusPal, biayaPellet, biayaHijauan, totalBiaya: biayaPellet + biayaHijauan };
+    }
+
+    function renderPakanBulkGrid() {
+      const tgl = document.getElementById('pakanInputTanggal').value || todayIso();
+      const fase = document.getElementById('pakanInputFase').value;
+      const existingMap = {};
+      STATE.data.DB_PAKAN_HARIAN.filter(p => p.Tanggal === tgl).forEach(p => { existingMap[padTag(p.Ear_Tag)] = p; });
+
+      const tbody = document.getElementById('pakanBulkBody');
+      tbody.innerHTML = STATE.data.DB_SAPI.map(s => {
+        const et = padTag(s.Ear_Tag);
+        const ex = existingMap[et] || {};
+        const bb = num(s.Bobot_Terkini) || num(s.BB_Kedatangan) || 350;
+        const pP = num(ex.Pellet_Pagi), pS = num(ex.Pellet_Sore), sP = num(ex.Sisa_Pellet);
+        const hB = num(ex.Hijauan_Diberikan), sH = num(ex.Sisa_Hijauan);
+        const jenis = ex.Jenis_Hijauan || 'Cacah';
+        const m = computePakanMetrics(pP, pS, sP, hB, sH, bb, fase);
+        return `
+          <tr class="bulk-pakan-row" data-tag="${et}" data-bb="${bb}">
+            <td><strong>#${et}</strong></td>
+            <td style="font-size:11.5px;">${escHtml(s.Strain)}<br /><span style="color:var(--muted);">${bb} kg</span></td>
+            <td class="num"><input type="number" step="0.1" class="input input-sm input-num bp-pp" value="${pP}" oninput="recalcBulkRow(this)" /></td>
+            <td class="num"><input type="number" step="0.1" class="input input-sm input-num bp-ps" value="${pS}" oninput="recalcBulkRow(this)" /></td>
+            <td class="num"><input type="number" step="0.1" class="input input-sm input-num bp-sp" value="${sP}" oninput="recalcBulkRow(this)" /></td>
+            <td class="num"><input type="number" step="0.1" class="input input-sm input-num bp-hb" value="${hB}" oninput="recalcBulkRow(this)" /></td>
+            <td><select class="input input-sm bp-jh"><option ${jenis === 'Cacah' ? 'selected' : ''}>Cacah</option><option ${jenis === 'Pakchong' ? 'selected' : ''}>Pakchong</option></select></td>
+            <td class="num"><input type="number" step="0.1" class="input input-sm input-num bp-sh" value="${sH}" oninput="recalcBulkRow(this)" /></td>
+            <td class="num bp-out-bs">${fmtNum(m.totalBS, 1)} kg</td>
+            <td class="num bp-out-dmi">${fmtNum(m.dmi, 2)}%</td>
+            <td class="center bp-out-pal">${palBadge(m.statusPal, m.pal)}</td>
+            <td class="num bp-out-biaya">${fmtRp(m.totalBiaya)}</td>
+          </tr>`;
+      }).join('');
+      filterBulkPakanRows();
+    }
+
+    function recalcBulkRow(inputEl) {
+      const tr = inputEl.closest('tr');
+      const bb = num(tr.dataset.bb);
+      const fase = document.getElementById('pakanInputFase').value;
+      const m = computePakanMetrics(
+        num(tr.querySelector('.bp-pp').value),
+        num(tr.querySelector('.bp-ps').value),
+        num(tr.querySelector('.bp-sp').value),
+        num(tr.querySelector('.bp-hb').value),
+        num(tr.querySelector('.bp-sh').value),
+        bb, fase
+      );
+      tr.querySelector('.bp-out-bs').textContent = fmtNum(m.totalBS, 1) + ' kg';
+      tr.querySelector('.bp-out-dmi').textContent = fmtNum(m.dmi, 2) + '%';
+      tr.querySelector('.bp-out-pal').innerHTML = palBadge(m.statusPal, m.pal);
+      tr.querySelector('.bp-out-biaya').textContent = fmtRp(m.totalBiaya);
+    }
+
+    function filterBulkPakanRows() {
+      const q = (document.getElementById('pakanBulkSearch').value || '').toLowerCase();
+      document.querySelectorAll('.bulk-pakan-row').forEach(tr => {
+        tr.style.display = (!q || tr.dataset.tag.toLowerCase().includes(q)) ? '' : 'none';
+      });
+    }
+
+    function copyPreviousDayPakan() {
+      const tgl = document.getElementById('pakanInputTanggal').value || todayIso();
+      const prevDates = [...new Set(STATE.data.DB_PAKAN_HARIAN.map(p => p.Tanggal).filter(d => d < tgl))].sort();
+      if (!prevDates.length) return showToast('Belum ada data hari sebelumnya untuk disalin.', 'warn');
+      const lastDate = prevDates[prevDates.length - 1];
+      const map = {};
+      STATE.data.DB_PAKAN_HARIAN.filter(p => p.Tanggal === lastDate).forEach(p => { map[padTag(p.Ear_Tag)] = p; });
+      document.querySelectorAll('.bulk-pakan-row').forEach(tr => {
+        const rec = map[tr.dataset.tag];
+        if (!rec) return;
+        tr.querySelector('.bp-pp').value = num(rec.Pellet_Pagi);
+        tr.querySelector('.bp-ps').value = num(rec.Pellet_Sore);
+        tr.querySelector('.bp-sp').value = num(rec.Sisa_Pellet);
+        tr.querySelector('.bp-hb').value = num(rec.Hijauan_Diberikan);
+        tr.querySelector('.bp-sh').value = num(rec.Sisa_Hijauan);
+        recalcBulkRow(tr.querySelector('.bp-pp'));
+      });
+      showToast(`Data pakan disalin dari tanggal ${lastDate}. Silakan sesuaikan lalu klik Simpan Semua.`, 'success');
+    }
+
+    function openFillAllPakanModal() {
+      document.getElementById('crudModalTitle').textContent = 'Isi Massal Pakan untuk Semua 71 Sapi';
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-group"><label>Pellet Pagi (kg)</label><input class="input" type="number" step="0.1" id="fa_pp" value="3" /></div>
+          <div class="form-group"><label>Pellet Sore (kg)</label><input class="input" type="number" step="0.1" id="fa_ps" value="3" /></div>
+          <div class="form-group"><label>Sisa Pellet (kg)</label><input class="input" type="number" step="0.1" id="fa_sp" value="0" /></div>
+          <div class="form-group"><label>Hijauan Diberikan (kg)</label><input class="input" type="number" step="0.1" id="fa_hb" value="14" /></div>
+          <div class="form-group"><label>Sisa Hijauan (kg)</label><input class="input" type="number" step="0.1" id="fa_sh" value="0" /></div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="applyFillAllPakan()">Terapkan ke Tabel</button>
+      `;
+      openModal('crudModal');
+    }
+
+    function applyFillAllPakan() {
+      const pp = num(val('fa_pp')), ps = num(val('fa_ps')), sp = num(val('fa_sp')), hb = num(val('fa_hb')), sh = num(val('fa_sh'));
+      document.querySelectorAll('.bulk-pakan-row').forEach(tr => {
+        tr.querySelector('.bp-pp').value = pp;
+        tr.querySelector('.bp-ps').value = ps;
+        tr.querySelector('.bp-sp').value = sp;
+        tr.querySelector('.bp-hb').value = hb;
+        tr.querySelector('.bp-sh').value = sh;
+        recalcBulkRow(tr.querySelector('.bp-pp'));
+      });
+      closeModal('crudModal');
+      showToast('Nilai massal diterapkan. Klik Simpan Semua Pakan untuk menyimpan ke Google Sheets.', 'success');
+    }
+
+    async function saveBulkPakan() {
+      const tgl = document.getElementById('pakanInputTanggal').value || todayIso();
+      const fase = document.getElementById('pakanInputFase').value;
+      const records = [];
+      document.querySelectorAll('.bulk-pakan-row').forEach(tr => {
+        const et = tr.dataset.tag;
+        const bb = num(tr.dataset.bb);
+        const pP = num(tr.querySelector('.bp-pp').value);
+        const pS = num(tr.querySelector('.bp-ps').value);
+        const sP = num(tr.querySelector('.bp-sp').value);
+        const hB = num(tr.querySelector('.bp-hb').value);
+        const jH = tr.querySelector('.bp-jh').value;
+        const sH = num(tr.querySelector('.bp-sh').value);
+        if (pP === 0 && pS === 0 && hB === 0) return;
+        const m = computePakanMetrics(pP, pS, sP, hB, sH, bb, fase);
+        records.push({
+          ID: 'PKN-' + tgl.replace(/-/g, '') + '-' + et,
+          Tanggal: tgl, Fase: fase, Ear_Tag: et,
+          Pellet_Pagi: pP, Pellet_Sore: pS, Sisa_Pellet: sP, Pellet_Dikonsumsi: m.pelKonsumsi,
+          Hijauan_Diberikan: hB, Jenis_Hijauan: jH, Sisa_Hijauan: sH, Hijauan_Dikonsumsi: m.hijKonsumsi,
+          Total_Pakan_BS: m.totalBS, Total_BK: m.totalBK, DMI_Persen: m.dmi,
+          Palatabilitas_Persen: m.pal, Status_Palatabilitas: m.statusPal,
+          Biaya_Pellet: m.biayaPellet, Biaya_Hijauan: m.biayaHijauan, Total_Biaya_Pakan: m.totalBiaya, Catatan: ''
+        });
+      });
+      if (!records.length) return showToast('Isi minimal 1 sapi dengan angka pakan > 0.', 'warn');
+      showLoading(true, `Menyimpan ${records.length} catatan pakan harian...`);
+      try {
+        const res = await apiPost({ action: 'saveBulkPakan', records });
+        if (!res.ok) throw new Error(res.error || 'Gagal menyimpan');
+        showToast(`${records.length} data pakan tanggal ${tgl} tersimpan!`, 'success');
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+function renderPakanHistory() {
+      const df = document.getElementById('pakanFilterDate').value;
+      const tf = (document.getElementById('pakanFilterTag').value || '').toLowerCase();
+      const pf = document.getElementById('pakanFilterPal').value;
+      const list = [...STATE.data.DB_PAKAN_HARIAN].reverse().filter(p => {
+        if (df && p.Tanggal !== df) return false;
+        if (tf && !String(p.Ear_Tag).toLowerCase().includes(tf)) return false;
+        if (pf && p.Status_Palatabilitas !== pf) return false;
+        return true;
+      }).slice(0, 300);
+
+      const tbody = document.getElementById('pakanHistoryBody');
+      tbody.innerHTML = list.length ? list.map(p => `
+        <tr>
+          <td>${escHtml(p.Tanggal)}</td>
+          <td><span class="badge badge-blue">${escHtml(p.Fase)}</span></td>
+          <td><strong>#${escHtml(p.Ear_Tag)}</strong></td>
+          <td class="num">${fmtNum(p.Pellet_Pagi, 1)} / ${fmtNum(p.Pellet_Sore, 1)} / ${fmtNum(p.Sisa_Pellet, 1)}</td>
+          <td class="num"><strong>${fmtNum(p.Pellet_Dikonsumsi, 1)} kg</strong></td>
+          <td class="num">${fmtNum(p.Hijauan_Diberikan, 1)} / ${fmtNum(p.Sisa_Hijauan, 1)}</td>
+          <td class="num"><strong>${fmtNum(p.Hijauan_Dikonsumsi, 1)} kg</strong></td>
+          <td class="num">${fmtNum(p.Total_BK, 2)} kg</td>
+          <td class="num">${fmtNum(p.DMI_Persen, 2)}%</td>
+          <td class="center">${palBadge(p.Status_Palatabilitas, p.Palatabilitas_Persen)}</td>
+          <td class="num">${fmtRp(p.Total_Biaya_Pakan)}</td>
+          <td class="center" style="white-space:nowrap;">
+            <button class="btn btn-info btn-xs" onclick="openPakanRowModal('${escHtml(p.ID)}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-xs" onclick="confirmDelete('DB_PAKAN_HARIAN', '${escHtml(p.ID)}', 'Pakan #${escHtml(p.Ear_Tag)} (${escHtml(p.Tanggal)})')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="12" class="center" style="padding:24px; color:var(--muted);">Belum ada riwayat pakan sesuai filter.</td></tr>`;
+    }
+
+    function openPakanRowModal(id) {
+      const rec = id ? STATE.data.DB_PAKAN_HARIAN.find(x => x.ID === id) : {};
+      document.getElementById('crudModalTitle').textContent = id ? `Edit Pakan #${rec.Ear_Tag} (${rec.Tanggal})` : 'Tambah Baris Pakan Harian';
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid-3">
+          <div class="form-group"><label>Tanggal</label><input class="input" type="date" id="fp_Tanggal" value="${escHtml(rec.Tanggal || todayIso())}" /></div>
+          <div class="form-group"><label>Fase</label>
+            <select class="input" id="fp_Fase">
+              ${['Adaptasi', 'Growing', 'Fattening', 'Finisher'].map(f => `<option ${rec.Fase === f ? 'selected' : ''}>${f}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Ear Tag</label>
+            <select class="input" id="fp_Ear_Tag">
+              ${STATE.data.DB_SAPI.map(s => `<option value="${escHtml(s.Ear_Tag)}" ${padTag(rec.Ear_Tag) === padTag(s.Ear_Tag) ? 'selected' : ''}>#${escHtml(s.Ear_Tag)} — ${escHtml(s.Strain)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Pellet Pagi (kg)</label><input class="input" type="number" step="0.1" id="fp_Pellet_Pagi" value="${num(rec.Pellet_Pagi)}" /></div>
+          <div class="form-group"><label>Pellet Sore (kg)</label><input class="input" type="number" step="0.1" id="fp_Pellet_Sore" value="${num(rec.Pellet_Sore)}" /></div>
+          <div class="form-group"><label>Sisa Pellet (kg)</label><input class="input" type="number" step="0.1" id="fp_Sisa_Pellet" value="${num(rec.Sisa_Pellet)}" /></div>
+          <div class="form-group"><label>Hijauan Diberikan (kg)</label><input class="input" type="number" step="0.1" id="fp_Hijauan_Diberikan" value="${num(rec.Hijauan_Diberikan)}" /></div>
+          <div class="form-group"><label>Jenis Hijauan</label>
+            <select class="input" id="fp_Jenis_Hijauan">
+              <option ${rec.Jenis_Hijauan === 'Cacah' ? 'selected' : ''}>Cacah</option>
+              <option ${rec.Jenis_Hijauan === 'Pakchong' ? 'selected' : ''}>Pakchong</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Sisa Hijauan (kg)</label><input class="input" type="number" step="0.1" id="fp_Sisa_Hijauan" value="${num(rec.Sisa_Hijauan)}" /></div>
+          <div class="form-group full"><label>Catatan</label><input class="input" id="fp_Catatan" value="${escHtml(rec.Catatan || '')}" /></div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="savePakanRowForm('${escHtml(rec.ID || '')}')"><i class="fa-solid fa-floppy-disk"></i> Simpan Pakan</button>
+      `;
+      openModal('crudModal');
+    }
+
+    async function savePakanRowForm(existingId) {
+      const tgl = val('fp_Tanggal') || todayIso();
+      const fase = val('fp_Fase');
+      const et = padTag(val('fp_Ear_Tag'));
+      const sapi = STATE.data.DB_SAPI.find(s => padTag(s.Ear_Tag) === et) || {};
+      const bb = num(sapi.Bobot_Terkini) || num(sapi.BB_Kedatangan) || 350;
+      const pP = num(val('fp_Pellet_Pagi')), pS = num(val('fp_Pellet_Sore')), sP = num(val('fp_Sisa_Pellet'));
+      const hB = num(val('fp_Hijauan_Diberikan')), sH = num(val('fp_Sisa_Hijauan'));
+      const m = computePakanMetrics(pP, pS, sP, hB, sH, bb, fase);
+      const record = {
+        ID: existingId || ('PKN-' + tgl.replace(/-/g, '') + '-' + et),
+        Tanggal: tgl, Fase: fase, Ear_Tag: et,
+        Pellet_Pagi: pP, Pellet_Sore: pS, Sisa_Pellet: sP, Pellet_Dikonsumsi: m.pelKonsumsi,
+        Hijauan_Diberikan: hB, Jenis_Hijauan: val('fp_Jenis_Hijauan'), Sisa_Hijauan: sH, Hijauan_Dikonsumsi: m.hijKonsumsi,
+        Total_Pakan_BS: m.totalBS, Total_BK: m.totalBK, DMI_Persen: m.dmi,
+        Palatabilitas_Persen: m.pal, Status_Palatabilitas: m.statusPal,
+        Biaya_Pellet: m.biayaPellet, Biaya_Hijauan: m.biayaHijauan, Total_Biaya_Pakan: m.totalBiaya,
+        Catatan: val('fp_Catatan')
+      };
+      await executeSaveRow('DB_PAKAN_HARIAN', record, 'Data pakan berhasil disimpan');
+    }
+
+    // =========================================================================
+    // MENU 4: PENIMBANGAN & EVALUASI ADG
+    // =========================================================================
+    function renderTimbang() {
+      const q = (document.getElementById('timbangSearch').value || '').toLowerCase();
+      const sf = document.getElementById('timbangFilterStatus').value;
+      const list = [...STATE.data.DB_PENIMBANGAN].reverse().filter(t => {
+        if (sf && t.Status_ADG !== sf) return false;
+        if (q && !(String(t.Ear_Tag).toLowerCase().includes(q) || String(t.Periode).toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('timbangTableBody');
+      tbody.innerHTML = list.length ? list.map(t => {
+        const badge = t.Status_ADG === 'Di Atas Target' ? 'badge-green' : (t.Status_ADG === 'Bobot Turun' ? 'badge-red' : 'badge-amber');
+        return `
+          <tr>
+            <td>${escHtml(t.Tanggal_Timbang)}</td>
+            <td><strong>${escHtml(t.Periode)}</strong><br /><span style="font-size:11px; color:var(--muted);">${escHtml(t.Fase)}</span></td>
+            <td><strong>#${escHtml(t.Ear_Tag)}</strong></td>
+            <td class="num">${fmtNum(t.Bobot_Sebelumnya, 1)}</td>
+            <td class="num"><strong>${fmtNum(t.Bobot_Baru, 1)}</strong></td>
+            <td class="num">${escHtml(t.Selisih_Hari)} hr</td>
+            <td class="num">${num(t.PBB_Kg) >= 0 ? '+' : ''}${fmtNum(t.PBB_Kg, 1)}</td>
+            <td class="num"><strong>${fmtNum(t.ADG_Aktual, 2)}</strong> / ${fmtNum(t.Target_ADG, 1)}</td>
+            <td class="center"><span class="badge ${badge}">${escHtml(t.Status_ADG)}</span></td>
+            <td class="num" style="color:${num(t.Evaluasi_Laba) >= 0 ? 'var(--primary)' : 'var(--danger)'}; font-weight:700;">${fmtRp(t.Evaluasi_Laba)}</td>
+            <td class="center">${t.Foto_URL
+              ? `<img src="${escHtml(t.Foto_URL)}" class="photo-thumb" onclick="openLightbox('${escHtml(t.Foto_URL)}', 'Timbang Sapi #${escHtml(t.Ear_Tag)}', '${escHtml(t.Periode)} — BB ${t.Bobot_Baru} kg')" />`
+              : `<button class="btn btn-outline btn-xs" onclick="openCameraModal({earTag:'${escHtml(t.Ear_Tag)}', kategori:'Penimbangan Rutin', keterangan:'${escHtml(t.Periode)} BB ${t.Bobot_Baru} kg'})"><i class="fa-solid fa-camera"></i></button>`}
+            </td>
+            <td class="center" style="white-space:nowrap;">
+              <button class="btn btn-info btn-xs" onclick="openTimbangModal('${escHtml(t.ID)}')"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-xs" onclick="confirmDelete('DB_PENIMBANGAN', '${escHtml(t.ID)}', 'Timbang #${escHtml(t.Ear_Tag)}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="12" class="center" style="padding:24px; color:var(--muted);">Belum ada data penimbangan.</td></tr>`;
+
+      // Chart Top 10 & Bottom 5 ADG
+      const sorted = [...STATE.data.DB_PENIMBANGAN].sort((a, b) => num(b.ADG_Aktual) - num(a.ADG_Aktual));
+      const sample = [...sorted.slice(0, 10), ...sorted.slice(-5)];
+      if (document.getElementById('chartAdgEval')) {
+        renderChart('chartAdgEval', {
+          type: 'bar',
+          data: {
+            labels: sample.map(x => '#' + x.Ear_Tag),
+            datasets: [
+              { label: 'ADG Aktual (kg/hr)', data: sample.map(x => num(x.ADG_Aktual)), backgroundColor: sample.map(x => num(x.ADG_Aktual) >= num(x.Target_ADG) ? '#16a34a' : (num(x.ADG_Aktual) < 0 ? '#dc2626' : '#f59e0b')) },
+              { label: 'Target ADG (kg/hr)', data: sample.map(x => num(x.Target_ADG)), type: 'line', borderColor: '#1d4ed8', borderDash: [5, 5], tension: 0 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    function openTimbangModal(id) {
+      const rec = id ? STATE.data.DB_PENIMBANGAN.find(x => x.ID === id) : {};
+      document.getElementById('crudModalTitle').textContent = id ? `Edit Penimbangan #${rec.Ear_Tag}` : 'Input Penimbangan Baru';
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid-3">
+          <div class="form-group"><label>Tanggal Timbang</label><input class="input" type="date" id="ft_Tanggal_Timbang" value="${escHtml(rec.Tanggal_Timbang || todayIso())}" /></div>
+          <div class="form-group"><label>Periode</label><input class="input" id="ft_Periode" value="${escHtml(rec.Periode || 'T2 (14 Hari)')}" /></div>
+          <div class="form-group"><label>Fase</label>
+            <select class="input" id="ft_Fase">
+              ${['Adaptasi', 'Growing', 'Fattening', 'Finisher'].map(f => `<option ${rec.Fase === f ? 'selected' : ''}>${f}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Ear Tag</label>
+            <select class="input" id="ft_Ear_Tag" onchange="autoFillBobotLama()">
+              ${STATE.data.DB_SAPI.map(s => `<option value="${escHtml(s.Ear_Tag)}" ${padTag(rec.Ear_Tag) === padTag(s.Ear_Tag) ? 'selected' : ''}>#${escHtml(s.Ear_Tag)} — ${escHtml(s.Strain)} (${s.Bobot_Terkini} kg)</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Bobot Sebelumnya (kg)</label><input class="input" type="number" step="0.1" id="ft_Bobot_Sebelumnya" value="${num(rec.Bobot_Sebelumnya)}" /></div>
+          <div class="form-group"><label>Bobot Baru (kg)</label><input class="input" type="number" step="0.1" id="ft_Bobot_Baru" value="${num(rec.Bobot_Baru)}" /></div>
+          <div class="form-group"><label>Selisih Hari</label><input class="input" type="number" id="ft_Selisih_Hari" value="${num(rec.Selisih_Hari) || 14}" /></div>
+          <div class="form-group"><label>Target ADG (kg/hr)</label><input class="input" type="number" step="0.1" id="ft_Target_ADG" value="${num(rec.Target_ADG) || 1.5}" /></div>
+          <div class="form-group"><label>Foto URL (Opsional)</label><input class="input" id="ft_Foto_URL" value="${escHtml(rec.Foto_URL || '')}" placeholder="Otomatis jika upload foto" /></div>
+          <div class="form-group full"><label>Catatan</label><input class="input" id="ft_Catatan" value="${escHtml(rec.Catatan || '')}" /></div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveTimbangForm('${escHtml(rec.ID || '')}')"><i class="fa-solid fa-floppy-disk"></i> Simpan Penimbangan</button>
+      `;
+      openModal('crudModal');
+      if (!id) autoFillBobotLama();
+    }
+
+    function autoFillBobotLama() {
+      const et = padTag(val('ft_Ear_Tag'));
+      const s = STATE.data.DB_SAPI.find(x => padTag(x.Ear_Tag) === et);
+      if (s) document.getElementById('ft_Bobot_Sebelumnya').value = num(s.Bobot_Terkini) || num(s.BB_Kedatangan);
+    }
+
+    async function saveTimbangForm(existingId) {
+      const tgl = val('ft_Tanggal_Timbang') || todayIso();
+      const et = padTag(val('ft_Ear_Tag'));
+      const bbLama = num(val('ft_Bobot_Sebelumnya'));
+      const bbBaru = num(val('ft_Bobot_Baru'));
+      const hari = Math.max(1, num(val('ft_Selisih_Hari')) || 14);
+      const tgt = num(val('ft_Target_ADG')) || 1.5;
+      const pbb = round2(bbBaru - bbLama);
+      const adg = round2(pbb / hari);
+      const status = adg >= tgt ? 'Di Atas Target' : (adg >= 0 ? 'Di Bawah Target' : 'Bobot Turun');
+      const evalSales = Math.round(pbb * getParam('harga_jual_per_kg', 70000));
+      const estPakan = Math.round(hari * 27000);
+      const record = {
+        ID: existingId || ('TMB-' + tgl.replace(/-/g, '') + '-' + et),
+        Tanggal_Timbang: tgl, Periode: val('ft_Periode'), Fase: val('ft_Fase'), Ear_Tag: et,
+        Bobot_Sebelumnya: bbLama, Bobot_Baru: bbBaru, Selisih_Hari: hari, PBB_Kg: pbb,
+        ADG_Aktual: adg, Target_ADG: tgt, Status_ADG: status,
+        Evaluasi_Sales: evalSales, Evaluasi_Biaya_Pakan: estPakan, Evaluasi_Laba: evalSales - estPakan,
+        Foto_URL: val('ft_Foto_URL'), Catatan: val('ft_Catatan')
+      };
+      await executeSaveRow('DB_PENIMBANGAN', record, 'Data penimbangan disimpan & Bobot Terkini diperbarui');
+    }
+
+    // =========================================================================
+    // MENU 5: KESEHATAN TERNAK & JADWAL KESWAN
+    // =========================================================================
+    function renderKesehatan() {
+      const q = (document.getElementById('kesSearch').value || '').toLowerCase();
+      const sf = document.getElementById('kesFilterStatus').value;
+      const list = [...STATE.data.DB_KESEHATAN].reverse().filter(k => {
+        if (sf && k.Status !== sf) return false;
+        if (q && !(String(k.Ear_Tag).toLowerCase().includes(q) || String(k.Gejala_Pemeriksaan).toLowerCase().includes(q) || String(k.Tindakan_Obat).toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const tbody = document.getElementById('kesTableBody');
+      tbody.innerHTML = list.length ? list.map(k => {
+        const b = k.Status === 'Sembuh' ? 'badge-green' : (k.Status === 'Isolasi' ? 'badge-red' : 'badge-amber');
+        return `
+          <tr>
+            <td>${escHtml(k.Tanggal)}</td>
+            <td><strong>#${escHtml(k.Ear_Tag)}</strong></td>
+            <td>${escHtml(k.Strain)}<br /><span style="font-size:11px; color:var(--muted);">${escHtml(k.BB_Terkini)} kg</span></td>
+            <td class="num"><strong>${escHtml(k.Suhu_Tubuh)}°C</strong></td>
+            <td>${escHtml(k.Gejala_Pemeriksaan)}</td>
+            <td>${escHtml(k.Tindakan_Obat)}</td>
+            <td class="center"><span class="badge ${b}">${escHtml(k.Status)}</span></td>
+            <td class="center">${k.Foto_URL
+              ? `<img src="${escHtml(k.Foto_URL)}" class="photo-thumb" onclick="openLightbox('${escHtml(k.Foto_URL)}', 'Medis Sapi #${escHtml(k.Ear_Tag)}', '${escHtml(k.Tanggal)} — ${escHtml(k.Status)}')" />`
+              : `<button class="btn btn-outline btn-xs" onclick="openCameraModal({earTag:'${escHtml(k.Ear_Tag)}', kategori:'Cek Kesehatan'})"><i class="fa-solid fa-camera"></i></button>`}
+            </td>
+            <td class="center" style="white-space:nowrap;">
+              <button class="btn btn-info btn-xs" onclick="openKesehatanModal('${escHtml(k.ID)}')"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-xs" onclick="confirmDelete('DB_KESEHATAN', '${escHtml(k.ID)}', 'Medis #${escHtml(k.Ear_Tag)}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="9" class="center" style="padding:24px; color:var(--muted);">Tidak ada catatan kesehatan.</td></tr>`;
+    }
+
+    function openKesehatanModal(id) {
+      const rec = id ? STATE.data.DB_KESEHATAN.find(x => x.ID === id) : {};
+      document.getElementById('crudModalTitle').textContent = id ? `Edit Record Medis #${rec.Ear_Tag}` : 'Tambah Record Kesehatan Harian';
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-group"><label>Tanggal</label><input class="input" type="date" id="fk_Tanggal" value="${escHtml(rec.Tanggal || todayIso())}" /></div>
+          <div class="form-group"><label>Ear Tag</label>
+            <select class="input" id="fk_Ear_Tag">
+              ${STATE.data.DB_SAPI.map(s => `<option value="${escHtml(s.Ear_Tag)}" ${padTag(rec.Ear_Tag) === padTag(s.Ear_Tag) ? 'selected' : ''}>#${escHtml(s.Ear_Tag)} — ${escHtml(s.Strain)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Suhu Tubuh (°C)</label><input class="input" type="number" step="0.1" id="fk_Suhu_Tubuh" value="${escHtml(rec.Suhu_Tubuh || '38.5')}" /></div>
+          <div class="form-group"><label>Status</label>
+            <select class="input" id="fk_Status">
+              ${['Dalam Pantauan', 'Isolasi', 'Sembuh'].map(s => `<option ${rec.Status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group full"><label>Gejala / Pemeriksaan Fisik</label><textarea class="input" rows="2" id="fk_Gejala">${escHtml(rec.Gejala_Pemeriksaan || '')}</textarea></div>
+          <div class="form-group full"><label>Tindakan &amp; Obat Diberikan</label><textarea class="input" rows="2" id="fk_Tindakan">${escHtml(rec.Tindakan_Obat || '')}</textarea></div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveKesehatanForm('${escHtml(rec.ID || '')}', '${escHtml(rec.Foto_URL || '')}')"><i class="fa-solid fa-floppy-disk"></i> Simpan Record</button>
+      `;
+      openModal('crudModal');
+    }
+
+    async function saveKesehatanForm(existingId, existingFoto) {
+      const et = padTag(val('fk_Ear_Tag'));
+      const sapi = STATE.data.DB_SAPI.find(s => padTag(s.Ear_Tag) === et) || {};
+      const record = {
+        ID: existingId || ('KES-' + Date.now()),
+        Tanggal: val('fk_Tanggal') || todayIso(),
+        Ear_Tag: et,
+        Strain: sapi.Strain || '',
+        BB_Terkini: num(sapi.Bobot_Terkini) || num(sapi.BB_Kedatangan),
+        Suhu_Tubuh: val('fk_Suhu_Tubuh'),
+        Gejala_Pemeriksaan: val('fk_Gejala'),
+        Tindakan_Obat: val('fk_Tindakan'),
+        Status: val('fk_Status'),
+        Foto_URL: existingFoto || ''
+      };
+      await executeSaveRow('DB_KESEHATAN', record, 'Catatan kesehatan berhasil disimpan');
+    }
+
+    function renderJadwalKeswan() {
+      const kf = document.getElementById('keswanFilterKloter').value;
+      const list = STATE.data.DB_JADWAL_KESWAN.filter(j => !kf || j.Kloter === kf);
+      const tbody = document.getElementById('keswanTableBody');
+      tbody.innerHTML = list.length ? list.map(j => `
+        <tr>
+          <td class="center">${escHtml(j.No)}</td>
+          <td><strong>${escHtml(j.Kloter)}</strong></td>
+          <td>${escHtml(j.Uraian)}</td>
+          <td>${escHtml(j.Kegiatan)}</td>
+          <td>${escHtml(j.PIC)}</td>
+          <td>${escHtml(j.Bulan)}</td>
+          <td class="center"><span class="badge badge-blue">${escHtml(j.Minggu)}</span></td>
+          <td class="center"><span class="badge ${j.Status_Selesai === 'Selesai' ? 'badge-green' : 'badge-amber'}">${escHtml(j.Status_Selesai)}</span></td>
+          <td class="center" style="white-space:nowrap;">
+            <button class="btn btn-info btn-xs" onclick="openKeswanModal('${escHtml(j.ID)}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-xs" onclick="confirmDelete('DB_JADWAL_KESWAN', '${escHtml(j.ID)}', '${escHtml(j.Uraian)}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="9" class="center" style="padding:24px; color:var(--muted);">Belum ada jadwal Keswan.</td></tr>`;
+    }
+
+    function openKeswanModal(id) {
+      const rec = id ? STATE.data.DB_JADWAL_KESWAN.find(x => x.ID === id) : {};
+      document.getElementById('crudModalTitle').textContent = id ? 'Edit Jadwal Keswan' : 'Tambah Jadwal Keswan';
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-group"><label>No</label><input class="input" type="number" id="fkw_No" value="${escHtml(rec.No || STATE.data.DB_JADWAL_KESWAN.length + 1)}" /></div>
+          <div class="form-group"><label>Kloter</label><input class="input" id="fkw_Kloter" value="${escHtml(rec.Kloter || 'Kloter 1')}" /></div>
+          <div class="form-group full"><label>Uraian</label><input class="input" id="fkw_Uraian" value="${escHtml(rec.Uraian || '')}" /></div>
+          <div class="form-group full"><label>Kegiatan</label><input class="input" id="fkw_Kegiatan" value="${escHtml(rec.Kegiatan || '')}" /></div>
+          <div class="form-group"><label>PIC</label><input class="input" id="fkw_PIC" value="${escHtml(rec.PIC || 'Tim Keswan')}" /></div>
+          <div class="form-group"><label>Bulan</label><input class="input" id="fkw_Bulan" value="${escHtml(rec.Bulan || 'Desember')}" /></div>
+          <div class="form-group"><label>Minggu</label>
+            <select class="input" id="fkw_Minggu">${['M1', 'M2', 'M3', 'M4'].map(m => `<option ${rec.Minggu === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+          </div>
+          <div class="form-group"><label>Status</label>
+            <select class="input" id="fkw_Status">${['Terjadwal', 'Selesai'].map(s => `<option ${rec.Status_Selesai === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          </div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveKeswanForm('${escHtml(rec.ID || '')}')"><i class="fa-solid fa-floppy-disk"></i> Simpan Jadwal</button>
+      `;
+      openModal('crudModal');
+    }
+
+    async function saveKeswanForm(existingId) {
+      const record = {
+        ID: existingId || ('KSW-' + Date.now()),
+        No: num(val('fkw_No')), Kloter: val('fkw_Kloter'), Uraian: val('fkw_Uraian'),
+        Kegiatan: val('fkw_Kegiatan'), PIC: val('fkw_PIC'), Bulan: val('fkw_Bulan'),
+        Minggu: val('fkw_Minggu'), Status_Selesai: val('fkw_Status'),
+        Tanggal_Realisasi: val('fkw_Status') === 'Selesai' ? todayIso() : '', Catatan: ''
+      };
+      await executeSaveRow('DB_JADWAL_KESWAN', record, 'Jadwal Keswan berhasil disimpan');
+    }
+
+    // =========================================================================
+    // MENU 6: HPP OTOMATIS & KONSOLIDASI KEUANGAN
+    // =========================================================================
+    function setHppMode(mode) {
+      STATE.hppMode = mode;
+      document.getElementById('btnHppActual').classList.toggle('active', mode === 'actual');
+      document.getElementById('btnHppProj').classList.toggle('active', mode === 'projection');
+      document.getElementById('hppModeNote').textContent = mode === 'actual'
+        ? 'Menghitung dari pakan aktual tercatat + modal bibit + alokasi overhead'
+        : 'Simulasi proyeksi 1 siklus panen berbasis rumus Bahan Kering (BK)';
+      renderHpp();
+    }
+
+    function renderHpp() {
+      const res = computeHppEngine();
+      const q = (document.getElementById('hppSearch').value || '').toLowerCase();
+      const isProj = STATE.hppMode === 'projection';
+      const rows = res.perEkor.filter(r => !q || r.Ear_Tag.toLowerCase().includes(q) || String(r.Strain).toLowerCase().includes(q));
+
+      const totHpp = rows.reduce((a, r) => a + (isProj ? r.hppEkorProj : r.hppEkorAktual), 0);
+      const totSales = rows.reduce((a, r) => a + (isProj ? r.salesProj : r.salesAktual), 0);
+      const totLaba = rows.reduce((a, r) => a + (isProj ? r.konmarProj : r.konmarAktual), 0);
+      const avgHppKg = rows.length ? rows.reduce((a, r) => a + (isProj ? r.hppKgProj : r.hppKgAktual), 0) / rows.length : 0;
+
+      document.getElementById('hppSummaryCards').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Total HPP (${rows.length} Ekor)</div><div class="kpi-value">${fmtRpShort(totHpp)}</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Rata-rata HPP / Kg</div><div class="kpi-value">${fmtRp(avgHppKg)}</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Estimasi Total Sales</div><div class="kpi-value">${fmtRpShort(totSales)}</div></div>
+        <div class="kpi-card emerald"><div class="kpi-label">Proyeksi Laba / Konmar</div><div class="kpi-value" style="color:${totLaba >= 0 ? 'var(--primary)' : 'var(--danger)'};">${fmtRpShort(totLaba)}</div></div>
+      `;
+
+      document.getElementById('hppEkorBody').innerHTML = rows.map(r => {
+        const bb = isProj ? r.bbPanen : r.bbTerkini;
+        const pkn = isProj ? r.biayaPakanProj : r.biayaPakanAktual;
+        const hppE = isProj ? r.hppEkorProj : r.hppEkorAktual;
+        const hppK = isProj ? r.hppKgProj : r.hppKgAktual;
+        const sls = isProj ? r.salesProj : r.salesAktual;
+        const lba = isProj ? r.konmarProj : r.konmarAktual;
+        return `
+          <tr>
+            <td><strong>#${escHtml(r.Ear_Tag)}</strong></td>
+            <td>${escHtml(r.Strain)}</td>
+            <td class="num">${fmtNum(bb, 1)}</td>
+            <td class="num">${fmtRp(r.modalBibit)}</td>
+            <td class="num">${fmtRp(pkn)}</td>
+            <td class="num">${fmtRp(r.overheadPerEkor)}</td>
+            <td class="num"><strong>${fmtRp(hppE)}</strong></td>
+            <td class="num"><strong>${fmtRp(hppK)}</strong></td>
+            <td class="num">${fmtRp(sls)}</td>
+            <td class="num" style="color:${lba >= 0 ? 'var(--primary)' : 'var(--danger)'}; font-weight:800;">${fmtRp(lba)}</td>
+          </tr>`;
+      }).join('');
+
+      // Tab 2: Konsolidasi Laba Rugi
+      const k = res.konsol;
+      const pct = v => k.totSalesProj > 0 ? fmtNum((v / k.totSalesProj) * 100, 1) + '%' : '0%';
+      const ebitAkt = k.ebitdaAktual - k.depr, ebitProj = k.ebitdaProj - k.depr;
+      const ebtAkt = ebitAkt - k.interest, ebtProj = ebitProj - k.interest;
+      const eatAkt = ebtAkt - k.tax, eatProj = ebtProj - k.tax;
+      const konsolRows = [
+        ['I', 'PENDAPATAN / SALES', k.totSalesAkt, k.totSalesProj, 'row-total'],
+        ['', '  • Penjualan Sapi Eksternal', k.salesEkstAkt, k.salesEkstProj, ''],
+        ['', '  • Penjualan Sapi Internal', k.salesInternal, k.salesInternal, ''],
+        ['II', 'VARIABLE COST', k.vcAktual, k.vcProj, 'row-highlight'],
+        ['', '  • Modal Bibit Sapi (Beli + Ongkir + Kes. Awal)', k.totBibit, k.totBibit, ''],
+        ['', '  • Pakan Pellet / Konsentrat', k.totPelletAktualBiaya, k.totPelProj, ''],
+        ['', '  • Pakan Hijauan / Pakchong', k.totHijauanAktualBiaya, k.totHijProj, ''],
+        ['', '  • Kesehatan Ternak (Obat & Jamu)', k.totalObat, k.totalObat, ''],
+        ['', '  • Peralatan & Biaya Lainnya', k.totalLainnya, k.totalLainnya, ''],
+        ['III', 'KONTRIBUSI MARGIN (I - II)', k.cmAktual, k.cmProj, 'row-total'],
+        ['IV', 'FIXED COST (OPERASIONAL 1 SIKLUS)', k.totalFixedSiklus, k.totalFixedSiklus, 'row-highlight'],
+        ['', '  • Biaya Gaji ABK', k.gajiAbkTotal, k.gajiAbkTotal, ''],
+        ['', '  • Biaya Listrik Kandang', k.listrikTotal, k.listrikTotal, ''],
+        ['', '  • Biaya Air SIPA', k.airTotal, k.airTotal, ''],
+        ['—', 'TOTAL HARGA POKOK PRODUKSI (HPP = II + IV)', k.hppTotalAktual, k.hppTotalProj, 'row-highlight'],
+        ['V', 'EBITDA (III - IV)', k.ebitdaAktual, k.ebitdaProj, 'row-total'],
+        ['', '  • Depresiasi & Amortisasi', k.depr, k.depr, ''],
+        ['VI', 'EBIT', ebitAkt, ebitProj, ''],
+        ['', '  • Interest / Bunga Bank', k.interest, k.interest, ''],
+        ['VII', 'EBT', ebtAkt, ebtProj, ''],
+        ['', '  • Tax / Pajak', k.tax, k.tax, ''],
+        ['VIII', 'EAT (LABA BERSIH UNIT PETERNAKAN)', eatAkt, eatProj, 'row-total']
+      ];
+      document.getElementById('hppKonsolBody').innerHTML = konsolRows.map(r => `
+        <tr class="${r[4]}">
+          <td class="center">${r[0]}</td>
+          <td>${r[1]}</td>
+          <td class="num">${fmtRp(r[2])}</td>
+          <td class="num">${fmtRp(r[3])}</td>
+          <td class="num">${pct(r[3])}</td>
+        </tr>`).join('');
+
+      // Tab 3: Parameter Editable
+      document.getElementById('hppParamBody').innerHTML = (STATE.data.DB_PARAMETER_HPP || []).map(p => `
+        <tr>
+          <td><span class="badge badge-slate">${escHtml(p.Kategori)}</span></td>
+          <td><strong>${escHtml(p.Label)}</strong></td>
+          <td class="num"><input type="number" step="any" class="input input-sm input-num param-input" data-key="${escHtml(p.Key)}" value="${num(p.Nilai)}" style="width:130px;" /></td>
+          <td>${escHtml(p.Satuan)}</td>
+          <td style="color:var(--muted); font-size:11.8px;">${escHtml(p.Keterangan)}</td>
+        </tr>`).join('');
+    }
+
+    async function saveAllParameters() {
+      const params = {};
+      document.querySelectorAll('.param-input').forEach(inp => { params[inp.dataset.key] = num(inp.value); });
+      showLoading(true, 'Menyimpan parameter HPP...');
+      try {
+        const res = await apiPost({ action: 'saveParameters', params });
+        if (!res.ok) throw new Error(res.error || 'Gagal menyimpan');
+        showToast('Parameter HPP berhasil disimpan!', 'success');
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // =========================================================================
+    // MENU 7: MASTER OBAT, JAMU, PERALATAN & FIXED COST
+    // =========================================================================
+    function renderObat() {
+      const list = STATE.data.DB_BIAYA_OBAT.filter(i => i.Kategori === STATE.obatTab);
+      const total = list.reduce((a, i) => a + num(i.Subtotal), 0);
+      document.getElementById('obatCategoryTotal').textContent = `Subtotal ${STATE.obatTab}: ${fmtRp(total)}`;
+      const tbody = document.getElementById('obatTableBody');
+      tbody.innerHTML = list.length ? list.map((i, idx) => `
+        <tr>
+          <td class="center">${idx + 1}</td>
+          <td><strong>${escHtml(i.Nama_Item)}</strong></td>
+          <td class="num">${fmtNum(i.Qty, 0)}</td>
+          <td>${escHtml(i.Satuan)}</td>
+          <td class="num">${fmtRp(i.Harga_Satuan)}</td>
+          <td class="num"><strong>${fmtRp(i.Subtotal)}</strong></td>
+          <td>${escHtml(i.Tanggal_Beli)}</td>
+          <td>${escHtml(i.Keterangan)}</td>
+          <td class="center" style="white-space:nowrap;">
+            <button class="btn btn-info btn-xs" onclick="openObatModal('${escHtml(i.ID)}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-xs" onclick="confirmDelete('DB_BIAYA_OBAT', '${escHtml(i.ID)}', '${escHtml(i.Nama_Item)}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="9" class="center" style="padding:24px; color:var(--muted);">Belum ada item di kategori ini.</td></tr>`;
+    }
+
+    function openObatModal(id) {
+      const rec = id ? STATE.data.DB_BIAYA_OBAT.find(x => x.ID === id) : { Kategori: STATE.obatTab };
+      document.getElementById('crudModalTitle').textContent = id ? `Edit ${rec.Nama_Item}` : `Tambah Item — ${STATE.obatTab}`;
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-group"><label>Kategori</label>
+            <select class="input" id="fo_Kategori">
+              ${['Obat & Alkes', 'Jamu Ternak', 'Peralatan & Lainnya'].map(k => `<option ${rec.Kategori === k ? 'selected' : ''}>${k}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Tanggal Beli</label><input class="input" type="date" id="fo_Tanggal_Beli" value="${escHtml(rec.Tanggal_Beli || todayIso())}" /></div>
+          <div class="form-group full"><label>Nama Item</label><input class="input" id="fo_Nama_Item" value="${escHtml(rec.Nama_Item || '')}" /></div>
+          <div class="form-group"><label>Qty</label><input class="input" type="number" id="fo_Qty" value="${num(rec.Qty) || 1}" /></div>
+          <div class="form-group"><label>Satuan</label><input class="input" id="fo_Satuan" value="${escHtml(rec.Satuan || 'pcs')}" /></div>
+          <div class="form-group"><label>Harga Satuan (Rp)</label><input class="input" type="number" id="fo_Harga_Satuan" value="${num(rec.Harga_Satuan)}" /></div>
+          <div class="form-group"><label>Keterangan</label><input class="input" id="fo_Keterangan" value="${escHtml(rec.Keterangan || '')}" /></div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveObatForm('${escHtml(rec.ID || '')}')"><i class="fa-solid fa-floppy-disk"></i> Simpan Item</button>
+      `;
+      openModal('crudModal');
+    }
+
+    async function saveObatForm(existingId) {
+      const qty = num(val('fo_Qty'));
+      const hrg = num(val('fo_Harga_Satuan'));
+      const record = {
+        ID: existingId || ('OBT-' + Date.now()),
+        Kategori: val('fo_Kategori'),
+        No: STATE.data.DB_BIAYA_OBAT.length + 1,
+        Nama_Item: val('fo_Nama_Item'),
+        Qty: qty, Satuan: val('fo_Satuan'), Harga_Satuan: hrg,
+        Subtotal: Math.round(qty * hrg),
+        Tanggal_Beli: val('fo_Tanggal_Beli') || todayIso(),
+        Keterangan: val('fo_Keterangan')
+      };
+      await executeSaveRow('DB_BIAYA_OBAT', record, 'Item biaya berhasil disimpan & HPP diperbarui');
+    }
+
+    function renderFixedCostForm() {
+      document.getElementById('fcJumlahAbk').value = getParam('jumlah_abk', 4);
+      document.getElementById('fcGajiAbk').value = getParam('gaji_abk_per_orang', 5000000);
+      document.getElementById('fcListrik').value = getParam('biaya_listrik_bulanan', 3000000);
+      document.getElementById('fcAir').value = getParam('biaya_air_bulanan', 0);
+      document.getElementById('fcBulan').value = getParam('lama_pemeliharaan_bulan', 9);
+      previewFixedCost();
+    }
+
+    function previewFixedCost() {
+      const tot = ((num(val('fcJumlahAbk')) * num(val('fcGajiAbk'))) + num(val('fcListrik')) + num(val('fcAir'))) * num(val('fcBulan'));
+      document.getElementById('fcTotalPreview').value = fmtRp(tot);
+    }
+
+    async function saveFixedCost() {
+      const params = {
+        jumlah_abk: num(val('fcJumlahAbk')),
+        gaji_abk_per_orang: num(val('fcGajiAbk')),
+        biaya_listrik_bulanan: num(val('fcListrik')),
+        biaya_air_bulanan: num(val('fcAir')),
+        lama_pemeliharaan_bulan: num(val('fcBulan'))
+      };
+      showLoading(true, 'Menyimpan Fixed Cost...');
+      try {
+        const res = await apiPost({ action: 'saveParameters', params });
+        if (!res.ok) throw new Error(res.error || 'Gagal menyimpan');
+        showToast('Fixed Cost berhasil diperbarui!', 'success');
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // =========================================================================
+    // MENU 8: JADWAL JAM KERJA & LOG OPERASIONAL
+    // =========================================================================
+    function renderJamKerja() {
+      const sf = document.getElementById('jkFilterSesi').value;
+      const list = STATE.data.DB_JAM_KERJA.filter(j => !sf || j.Sesi === sf);
+      const tbody = document.getElementById('jamKerjaBody');
+      tbody.innerHTML = list.length ? list.map(j => `
+        <tr>
+          <td class="center">${escHtml(j.No)}</td>
+          <td><span class="badge badge-blue">${escHtml(j.Sesi)}</span></td>
+          <td><strong>${escHtml(j.Waktu_Kerja)}</strong></td>
+          <td>${escHtml(j.Uraian_Tugas)}</td>
+          <td>${escHtml(j.PIC)}</td>
+          <td>${escHtml(j.Nama_Petugas)}</td>
+          <td class="center">
+            <button class="btn btn-xs ${j.Status_Harian === 'Selesai' ? 'btn-primary' : 'btn-outline'}" onclick="toggleJamKerjaStatus('${escHtml(j.ID)}')">
+              <i class="fa-solid ${j.Status_Harian === 'Selesai' ? 'fa-check' : 'fa-clock'}"></i> ${escHtml(j.Status_Harian || 'Belum')}
+            </button>
+          </td>
+          <td class="center">${j.Foto_URL
+            ? `<img src="${escHtml(j.Foto_URL)}" class="photo-thumb" onclick="openLightbox('${escHtml(j.Foto_URL)}', 'Bukti SOP: ${escHtml(j.Uraian_Tugas)}', '${escHtml(j.Nama_Petugas)}')" />`
+            : `<button class="btn btn-outline btn-xs" onclick="openCameraModal({earTag:'UMUM', kategori:'Bukti Operasional', keterangan:'${escHtml(j.Uraian_Tugas)}'})"><i class="fa-solid fa-camera"></i></button>`}
+          </td>
+          <td class="center" style="white-space:nowrap;">
+            <button class="btn btn-info btn-xs" onclick="openJamKerjaModal('${escHtml(j.ID)}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-xs" onclick="confirmDelete('DB_JAM_KERJA', '${escHtml(j.ID)}', '${escHtml(j.Uraian_Tugas)}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="9" class="center" style="padding:24px; color:var(--muted);">Belum ada jadwal kerja.</td></tr>`;
+    }
+
+    async function toggleJamKerjaStatus(id) {
+      const rec = STATE.data.DB_JAM_KERJA.find(x => x.ID === id);
+      if (!rec) return;
+      const updated = Object.assign({}, rec, {
+        Status_Harian: rec.Status_Harian === 'Selesai' ? 'Belum' : 'Selesai',
+        Tanggal_Log: todayIso()
+      });
+      await executeSaveRow('DB_JAM_KERJA', updated, 'Status tugas harian diperbarui');
+    }
+
+    function openJamKerjaModal(id) {
+      const rec = id ? STATE.data.DB_JAM_KERJA.find(x => x.ID === id) : {};
+      document.getElementById('crudModalTitle').textContent = id ? 'Edit Jadwal Tugas' : 'Tambah Jadwal Tugas SOP';
+      document.getElementById('crudModalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-group"><label>No</label><input class="input" type="number" id="fj_No" value="${escHtml(rec.No || STATE.data.DB_JAM_KERJA.length + 1)}" /></div>
+          <div class="form-group"><label>Sesi Kerja</label>
+            <select class="input" id="fj_Sesi">
+              ${['Pagi (05.00 - 10.00)', 'Sore (14.00 - 17.30)', 'Khusus / Berkala'].map(s => `<option ${rec.Sesi === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group full"><label>Uraian Tugas</label><input class="input" id="fj_Uraian_Tugas" value="${escHtml(rec.Uraian_Tugas || '')}" /></div>
+          <div class="form-group"><label>Waktu Kerja</label><input class="input" id="fj_Waktu_Kerja" value="${escHtml(rec.Waktu_Kerja || '05.00 - 06.00')}" /></div>
+          <div class="form-group"><label>PIC</label><input class="input" id="fj_PIC" value="${escHtml(rec.PIC || 'ABK')}" /></div>
+          <div class="form-group"><label>Nama Petugas</label><input class="input" id="fj_Nama_Petugas" value="${escHtml(rec.Nama_Petugas || '')}" /></div>
+          <div class="form-group"><label>Status Harian</label>
+            <select class="input" id="fj_Status_Harian">
+              <option ${rec.Status_Harian === 'Belum' ? 'selected' : ''}>Belum</option>
+              <option ${rec.Status_Harian === 'Selesai' ? 'selected' : ''}>Selesai</option>
+            </select>
+          </div>
+        </div>
+      `;
+      document.getElementById('crudModalFoot').innerHTML = `
+        <button class="btn btn-outline" onclick="closeModal('crudModal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveJamKerjaForm('${escHtml(rec.ID || '')}', '${escHtml(rec.Foto_URL || '')}')"><i class="fa-solid fa-floppy-disk"></i> Simpan Tugas</button>
+      `;
+      openModal('crudModal');
+    }
+
+    async function saveJamKerjaForm(existingId, existingFoto) {
+      const record = {
+        ID: existingId || ('JK-' + Date.now()),
+        No: num(val('fj_No')), Sesi: val('fj_Sesi'), Uraian_Tugas: val('fj_Uraian_Tugas'),
+        PIC: val('fj_PIC'), Nama_Petugas: val('fj_Nama_Petugas'), Waktu_Kerja: val('fj_Waktu_Kerja'),
+        Status_Harian: val('fj_Status_Harian'), Tanggal_Log: todayIso(), Foto_URL: existingFoto || '', Keterangan: ''
+      };
+      await executeSaveRow('DB_JAM_KERJA', record, 'Jadwal kerja berhasil disimpan');
+    }
+
+    // =========================================================================
+    // KAMERA & WATERMARK PERMANEN (HARI, TANGGAL, JAM WIB & GPS)
+    // =========================================================================
+    function openCameraModal(opts = {}) {
+      const sel = document.getElementById('camEarTag');
+      sel.innerHTML = `<option value="UMUM">UMUM / Kegiatan Kandang</option>` +
+        STATE.data.DB_SAPI.map(s => `<option value="${escHtml(s.Ear_Tag)}">#${escHtml(s.Ear_Tag)} — ${escHtml(s.Strain)}</option>`).join('');
+      if (opts.earTag) sel.value = opts.earTag === 'UMUM' ? 'UMUM' : padTag(opts.earTag);
+      if (opts.kategori) document.getElementById('camKategori').value = opts.kategori;
+      document.getElementById('camKeterangan').value = opts.keterangan || '';
+      document.getElementById('camAlamat').value = STATE.defaultLocation;
+      document.getElementById('wmCanvas').style.display = 'none';
+      document.getElementById('btnUploadPhoto').disabled = true;
+      STATE.camera.imgObj = null;
+      openModal('cameraModal');
+      detectGpsLocation();
+    }
+
+    function detectGpsLocation() {
+      const gpsInput = document.getElementById('camGps');
+      if (!navigator.geolocation) {
+        gpsInput.value = 'GPS tidak didukung browser';
+        return;
+      }
+      gpsInput.value = 'Mendeteksi koordinat...';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          gpsInput.value = `${lat}, ${lng}`;
+          redrawWatermarkPreview();
+        },
+        () => {
+          gpsInput.value = '-6.314200, 107.694800 (Default Ciasem)';
+          redrawWatermarkPreview();
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function handlePhotoFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          STATE.camera.imgObj = img;
+          redrawWatermarkPreview();
+          document.getElementById('btnUploadPhoto').disabled = false;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getWibNowInfo() {
+      const now = new Date();
+      const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const hari = hariList[now.getDay()];
+      const tglIndo = `${String(now.getDate()).padStart(2, '0')} ${bulanList[now.getMonth()]} ${now.getFullYear()}`;
+      const tglIso = todayIso();
+      const jamWib = now.toTimeString().slice(0, 8);
+      return { hari, tglIndo, tglIso, jamWib };
+    }
+
+    function redrawWatermarkPreview() {
+      const img = STATE.camera.imgObj;
+      if (!img) return;
+      const canvas = document.getElementById('wmCanvas');
+      const maxW = 1280;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const info = getWibNowInfo();
+      STATE.camera.timestampInfo = info;
+      const et = document.getElementById('camEarTag').value;
+      const kat = document.getElementById('camKategori').value;
+      const ket = document.getElementById('camKeterangan').value;
+      const gps = document.getElementById('camGps').value;
+      const alamat = document.getElementById('camAlamat').value;
+
+      // Burn-in Watermark Box di bagian bawah gambar
+      const pad = Math.max(16, Math.round(canvas.width * 0.02));
+      const boxH = Math.max(115, Math.round(canvas.height * 0.19));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(0, canvas.height - boxH, canvas.width, boxH);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(0, canvas.height - boxH, canvas.width, 4);
+
+      const fsTitle = Math.max(15, Math.round(canvas.width * 0.021));
+      const fsBody = Math.max(13, Math.round(canvas.width * 0.017));
+      let y = canvas.height - boxH + pad + fsTitle;
+
+      ctx.fillStyle = '#4ade80';
+      ctx.font = `700 ${fsTitle}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(`${STATE.unitName}`, pad, y);
+
+      y += fsBody + 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `600 ${fsBody}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(`Ear Tag: #${et}  |  Kategori: ${kat}${ket ? '  |  ' + ket : ''}`, pad, y);
+
+      y += fsBody + 7;
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`Waktu: ${info.hari}, ${info.tglIndo}  |  ${info.jamWib} WIB`, pad, y);
+
+      y += fsBody + 7;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`Lokasi: ${alamat} (${gps})`, pad, y);
+
+      canvas.style.display = 'block';
+    }
+
+    async function submitWatermarkedPhoto() {
+      const canvas = document.getElementById('wmCanvas');
+      if (!STATE.camera.imgObj) return;
+      const info = STATE.camera.timestampInfo || getWibNowInfo();
+      const payload = {
+        action: 'uploadPhoto',
+        earTag: document.getElementById('camEarTag').value,
+        kategori: document.getElementById('camKategori').value,
+        keterangan: document.getElementById('camKeterangan').value,
+        gps: document.getElementById('camGps').value,
+        alamat: document.getElementById('camAlamat').value,
+        tanggal: info.tglIso,
+        hari: info.hari,
+        jamWib: info.jamWib,
+        setAsProfile: document.getElementById('camSetProfile').checked,
+        imageBase64: canvas.toDataURL('image/jpeg', 0.84)
+      };
+      showLoading(true, 'Mengunggah foto ber-watermark ke Google Drive...');
+      try {
+        const res = await apiPost(payload);
+        if (!res.ok) throw new Error(res.error || 'Upload gagal');
+        closeModal('cameraModal');
+        showToast('Foto berhasil diunggah ke Google Drive & tercatat di galeri!', 'success');
+        await loadAllData(false);
+      } catch (err) {
+        showToast('Gagal upload foto: ' + err.message, 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // =========================================================================
+    // CRUD HELPERS, MODAL & UTILITIES
+    // =========================================================================
+    async function executeSaveRow(sheet, record, successMsg) {
+      showLoading(true, 'Menyimpan perubahan ke Google Sheets...');
+      try {
+        const res = await apiPost({ action: 'saveRow', sheet, record });
+        if (!res.ok) throw new Error(res.error || 'Gagal menyimpan data');
+        closeModal('crudModal');
+        showToast(successMsg, 'success');
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function confirmDelete(sheet, id, label) {
+      if (!confirm(`Yakin ingin menghapus data "${label}"? Tindakan ini tidak dapat dibatalkan.`)) return;
+      showLoading(true, 'Menghapus data...');
+      try {
+        const res = await apiPost({ action: 'deleteRow', sheet, id });
+        if (!res.ok) throw new Error(res.error || 'Gagal menghapus');
+        showToast(`Data "${label}" berhasil dihapus.`, 'success');
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function openModal(id, wide = false) {
+      if (id === 'crudModal') {
+        document.getElementById('crudModalBox').classList.toggle('wide', wide);
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openLightbox(url, title, caption) {
+      document.getElementById('lightboxTitle').textContent = title || 'Pratinjau Foto';
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightboxCaption').textContent = caption || '';
+      openModal('lightboxModal');
+    }
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDaysIso(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      d.setDate(d.getDate() + Number(days || 0));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function padTag(v) {
+      const s = String(v || '').trim().replace(/\.0$/, '');
+      return /^\d+$/.test(s) ? s.padStart(3, '0') : s;
+    }
+
+    function num(v) {
+      if (typeof v === 'number') return isNaN(v) ? 0 : v;
+      if (v === null || v === undefined || v === '') return 0;
+      const n = parseFloat(String(v).replace(/[^0-9.-]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function round2(v) {
+      return Math.round((num(v) + Number.EPSILON) * 100) / 100;
+    }
+
+    function fmtNum(v, dec = 0) {
+      return num(v).toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtRp(v) {
+      const n = Math.round(num(v));
+      return (n < 0 ? '-Rp ' : 'Rp ') + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    function fmtRpShort(v) {
+      const n = num(v);
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (abs >= 1e9) return `${sign}Rp ${(abs / 1e9).toFixed(2).replace('.', ',')} M`;
+      if (abs >= 1e6) return `${sign}Rp ${(abs / 1e6).toFixed(2).replace('.', ',')} Jt`;
+      return fmtRp(n);
+    }
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    function escHtml(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function palBadge(status, pct) {
+      const cls = status === 'Tinggi (>80%)' ? 'badge-green' : (status === 'Sedang (70-80%)' ? 'badge-amber' : 'badge-red');
+      return `<span class="badge ${cls}">${fmtNum(pct, 1)}%</span>`;
+    }
+  </script>
+</body>
+</html>
+    
